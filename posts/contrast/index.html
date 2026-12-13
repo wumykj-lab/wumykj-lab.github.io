@@ -1,0 +1,201 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>对比学习 · 模型认出了动作，还是记住了厨房？ · 吴明月</title>
+<style>
+*{box-sizing:border-box}html{scroll-padding-top:28px}body{margin:auto;width:min(1080px,91%);background:#fffefa;color:#182a3b;font:17px/1.95 system-ui,"Noto Sans CJK SC",sans-serif}header,footer{display:flex;align-items:center;justify-content:space-between;padding:21px 0;border-bottom:1px solid #d6dfe4;font-size:14px}header strong{font:bold 24px Georgia}a{color:#2059a8;text-underline-offset:4px}header a,nav a{text-decoration:none}progress{position:fixed;top:0;left:0;width:100%;height:3px;border:0;z-index:4}progress::-webkit-progress-bar{background:transparent}progress::-webkit-progress-value{background:#146c68}
+.hero{display:grid;grid-template-columns:2fr 1fr;align-items:center;padding:48px 0 40px;border-bottom:1px solid #d6dfe4}.hero svg{width:100%;max-height:255px}h1{font:600 clamp(42px,6vw,74px)/1.3 Georgia,"Noto Serif CJK SC",serif;margin:9px 0;letter-spacing:-.04em}.hero p{font-size:clamp(18px,2.3vw,25px);margin:0 0 20px}.meta,figcaption,footer{font-size:14px;color:#546779;line-height:1.75}small,nav b{font:13px monospace;letter-spacing:1px;color:#087166}main{display:grid;grid-template-columns:190px minmax(0,760px);gap:6%;margin:44px 0}nav{position:sticky;top:38px;align-self:start;font-size:14px}nav a{display:block;padding:5px 10px;color:#536373;border-left:2px solid #e3e8ea}nav b{margin-right:14px}nav a.on,nav a:hover{background:#edf5f2;border-color:#087166;color:#075d56}article{min-width:0;overflow-wrap:anywhere}article>p:first-child{font:20px/1.9 Georgia,"Noto Serif CJK SC",serif;margin-top:0}p{margin:1.1em 0}h2{margin:2.35em 0 .8em;border-top:1px solid #cfdbde;padding-top:25px;font-size:1.6em;line-height:1.5}h2 small{display:block;margin-bottom:8px}h3{margin:2em 0 .65em;font-size:1.22em;line-height:1.55}figure{margin:32px 0}img{display:block;width:100%;height:auto;border-radius:9px;cursor:zoom-in}figcaption{margin:10px 5px}pre,blockquote{padding:17px 22px;border-radius:7px;margin:22px 0}pre{background:#16273b;color:#e2f0fa;font:14px/1.7 monospace;overflow:auto}blockquote{background:#edf6f1;border-left:3px solid teal}blockquote p{margin:0}table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.65}th{background:#eaf1f6}th,td{padding:12px;text-align:left;border-bottom:1px solid #d6dfe4;min-width:85px}tr:nth-child(even){background:#f6f8f9}li{margin-bottom:9px}.scroll,math[display=block]{overflow:auto}math[display=block]{display:block;text-align:center;padding:15px 0;background:#faf9f4}section h3{color:#09665e}section h3+p{font-size:14px}dialog{border:0;width:min(96vw,1400px);padding:8px;border-radius:10px}dialog::backdrop{background:#102238c9}dialog img{cursor:zoom-out}dialog button{float:right;background:none;border:0;font-size:20px;cursor:pointer}footer{border-top:1px solid #d6dfe4}
+@media(max-width:830px){main{display:block;margin:18px 0}nav{position:static;display:flex;overflow:auto;white-space:nowrap;margin-bottom:24px}nav a{padding:6px 13px}body{font-size:16px}.hero{display:block;padding:30px 0}.hero svg{display:none}h2{font-size:1.4em}table{min-width:530px}article>p:first-child{font-size:18px}header strong{font-size:20px}}
+@media print{nav,progress,footer,dialog{display:none}main{display:block}figure,blockquote,table,pre{break-inside:avoid}h2,h3{break-after:avoid}body{font-size:12pt;width:100%}pre{white-space:pre-wrap;color:#182a3b}.hero{padding:10px 0}}
+</style>
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="#s5">近期研究 ↘</a></header>
+<div class="hero"><div><small>RESEARCH NOTES　 /　 02　 表示学习</small><h1>对比学习</h1><p>模型认出了动作，还是记住了厨房？</p><div class="meta">吴明月　 ·　 2026 年 12 月 13 日　 ·　 研究笔记</div></div>
+<svg viewBox="0 0 320 244" fill="none" stroke-width="5" aria-hidden="true"><circle cx="76" cy="122" r="16" fill="#255bc2"/><path d="M95 113L213 68M95 135L250 190" stroke="#9eafc0" stroke-width="3"/><circle cx="235" cy="60" r="16" fill="#08796c"/><circle cx="270" cy="199" r="16" fill="#bd501d"/></svg></div>
+<main><nav><a href="#s0"><b>01</b>线索冲突</a><a href="#s1"><b>02</b>InfoNCE</a><a href="#s2"><b>03</b>对齐与均匀</a><a href="#s3"><b>04</b>困难负例</a><a href="#s4"><b>05</b>任务迁移</a><a href="#s5"><b>06</b>研究与复现</a></nav><article><p>查询视频里，有人在厨房拿起杯子。要找相同的动作，你选哪一段？</p>
+<ul>
+<li>A：换到阳台，仍然拿起杯子。</li>
+<li>B：留在厨房，把杯子放下。</li>
+</ul>
+<p>我们选 A，因为题目指定了动作。<strong>对比学习收到的指令只有“找出配对的样本”。</strong> 如果每次配对都保留了厨房，模型有充分理由记住橱柜。</p>
+<figure><img src="figures/fig1.svg" alt="动作和背景冲突" /><figcaption>图 1　刻意拿掉同时匹配背景与动作的候选，让两条线索正面冲突。</figcaption></figure>
+<h2 id="s0"><small>01 /</small>让动作和背景给出相反答案</h2>
+<p>假设检索器已经能认出动作和背景。现在只训练一个数 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>，让动作匹配得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 分，背景匹配得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">1-a</annotation></semantics></math> 分。两者都匹配得 1 分，都不匹配得 0 分。</p>
+<p>A 得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 分，B 得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">1-a</annotation></semantics></math> 分。于是只看一个量就能判断模型偏好：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><msub><mi>s</mi><mi>A</mi></msub><mo>−</mo><msub><mi>s</mi><mi>B</mi></msub><mo>=</mo><mn>2</mn><mi>a</mi><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+m=s_A-s_B=2a-1.
+</annotation></semantics></math></p>
+<p>当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>&gt;</mo><mn>0.5</mn></mrow><annotation encoding="application/x-tex">a&gt;0.5</annotation></semantics></math>，动作胜出。下面固定温度为 0.2，只改变一件事：正例有多大概率换背景？</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">正样本中跨背景的比例</th>
+<th style="text-align: right;">最优动作权重</th>
+<th style="text-align: right;">最小训练损失</th>
+<th>冲突时选谁</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0%</td>
+<td style="text-align: right;">0.3901</td>
+<td style="text-align: right;">0.2659</td>
+<td>同背景</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10%</td>
+<td style="text-align: right;">0.4808</td>
+<td style="text-align: right;">0.5480</td>
+<td>同背景</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">25%</td>
+<td style="text-align: right;">0.6069</td>
+<td style="text-align: right;">0.8892</td>
+<td>同动作</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50%</td>
+<td style="text-align: right;">0.7950</td>
+<td style="text-align: right;">1.2617</td>
+<td>同动作</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">75%</td>
+<td style="text-align: right;">1.0000</td>
+<td style="text-align: right;">1.3930</td>
+<td>同动作</td>
+</tr>
+</tbody>
+</table></div>
+<p>把四分之一的正例换到其他背景，动作权重从 0.3901 升到 0.6069，检索结果从 B 翻到 A。训练损失同时升高了。为什么？</p>
+<p>因为换了配对规则，猜中指定正例也变得更难。<strong>比较采样方案时，固定同一套冲突题比比较各自的训练损失更有用。</strong> 这是一个可以穷举的简化实验，尚未检验真实视频模型。</p>
+<h2 id="s1"><small>02 /</small>InfoNCE 究竟奖励了什么？</h2>
+<p>固定一条查询 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>，给出若干候选 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>k</mi><mi>j</mi></msub><annotation encoding="application/x-tex">k_j</annotation></semantics></math>，指定第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>+</mi><annotation encoding="application/x-tex">+</annotation></semantics></math> 个为正样本。对归一化向量取内积 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>j</mi></msub><mo>=</mo><msup><mi>q</mi><mi>⊤</mi></msup><msub><mi>k</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">s_j=q^\top k_j</annotation></semantics></math>，用温度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>τ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\tau&gt;0</annotation></semantics></math> 调节分数差距。单向的 InfoNCE 形式可以写成</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mi>j</mi></msub><mo>=</mo><mfrac><mrow><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>j</mi></msub><mi>/</mi><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><munder><mo>∑</mo><mi>l</mi></munder><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>s</mi><mi>l</mi></msub><mi>/</mi><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>ℒ</mi><mo>=</mo><mi>−</mi><mo>log</mo><msub><mi>P</mi><mo>+</mo></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P_j=\frac{\exp(s_j/\tau)}{\sum_l \exp(s_l/\tau)},\qquad \mathcal L=-\log P_+ .
+</annotation></semantics></math></p>
+<p>把它读成一道选择题就够了。模型要从这组候选里猜中配对程序指定的那一个。题库决定了哪些差异值得注意。</p>
+<h3 id="用八个候选复原实验">用八个候选复原实验</h3>
+<p>设动作只有拿起、放下两类，背景有厨房、阳台、办公室、客厅四类。每种组合在候选池出现一次。用两个独立的独热向量表示动作 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 和背景 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>，拼出单位向量</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>d</mi><mo>,</mo><mi>b</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">[</mo><msqrt><mi>a</mi></msqrt><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>d</mi></msub><mo>,</mo><mspace width="0.222em"></mspace><msqrt><mrow><mn>1</mn><mo>−</mo><mi>a</mi></mrow></msqrt><mspace width="0.167em"></mspace><msub><mi>e</mi><mi>b</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><mn>0</mn><mo>≤</mo><mi>a</mi><mo>≤</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+z(d,b)=[\sqrt a\,e_d,\ \sqrt{1-a}\,e_b],\qquad 0\le a\le 1 .
+</annotation></semantics></math></p>
+<p>固定“厨房拿起”作为查询，八个候选的内积如下。</p>
+<div class="scroll"><table>
+<thead>
+<tr class="header">
+<th>候选</th>
+<th style="text-align: right;">数量</th>
+<th style="text-align: right;">每个的分数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>厨房拿起</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>其他地方拿起</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td>厨房放下</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">1-a</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td>其他地方放下</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 表示正样本保留背景的概率。正样本一定同动作。剩余概率均分给另外三个背景。每次只指定一个正例，其余七个留在分母里。按此分布取期望，就得到脚本实际搜索的目标：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo>log</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>e</mi><mrow><mn>1</mn><mi>/</mi><mi>τ</mi></mrow></msup><mo>+</mo><mn>3</mn><msup><mi>e</mi><mrow><mi>a</mi><mi>/</mi><mi>τ</mi></mrow></msup><mo>+</mo><msup><mi>e</mi><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>τ</mi></mrow></msup><mo>+</mo><mn>3</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mfrac><mrow><mi>a</mi><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>p</mi></mrow><mi>τ</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+L(a)=\log\left(e^{1/\tau}+3e^{a/\tau}+e^{(1-a)/\tau}+3\right)
+-\frac{a+(1-a)p}{\tau}.
+</annotation></semantics></math></p>
+<p>八种查询只会重排这张表。脚本在 0 到 1 之间每隔 0.0001 计算一次损失，取最小值对应的动作权重。</p>
+<h3 id="正例总在同一背景时模型为什么偏爱背景">正例总在同一背景时，模型为什么偏爱背景？</h3>
+<p>当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p=1</annotation></semantics></math>，正例分数恒为 1。让分母尽可能小就行。对 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 求导，内点最优解满足</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><msup><mi>e</mi><mrow><mi>a</mi><mi>/</mi><mi>τ</mi></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>τ</mi></mrow></msup><mspace width="1.0em"></mspace><mo>⇒</mo><mspace width="1.0em"></mspace><msup><mi>a</mi><mo>*</mo></msup><mo>=</mo><mfrac><mrow><mn>1</mn><mo>−</mo><mi>τ</mi><mo>log</mo><mn>3</mn></mrow><mn>2</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+3e^{a/\tau}=e^{(1-a)/\tau}
+\quad\Rightarrow\quad a^*=\frac{1-\tau\log 3}{2}.
+</annotation></semantics></math></p>
+<p>若结果落在区间外，就取最近的端点。代入 0.2 得到 0.39014，与网格搜索一致。三个只匹配动作的候选都在竞争，只有一个只匹配背景的候选。把动作权重调低，可以同时压下三个竞争者。</p>
+<p>做个对照：把背景类别从四个改成两个。两边各有一个竞争者，公式中的 3 变成 1，最优权重回到 0.5。<strong>候选池的构成已经足以改变表示，哪怕输入特征一个都没变。</strong></p>
+<figure><img src="figures/fig2.svg" alt="间隔与跨背景配对比例" /><figcaption>图 2　每个点都是一次网格搜索。横轴越向右，正例越常换背景。连线只帮助阅读，零线是两种候选的分界。</figcaption></figure>
+<p>当 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">p=0.25</annotation></semantics></math>，四个同动作候选等概率成为正例。就算模型能排除所有反向动作，它仍要在四个等可能答案之间选一个。最优期望交叉熵的理论下界为 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>log</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\log 4</annotation></semantics></math>。有限温度还会给反向动作留下一点概率，因此实测为 1.3930。若业务允许四个答案都正确，可以直接优化正例集合的总概率。若业务还要求找到同一段原片，就得保留区分背景的能力。</p>
+<h2 id="s2"><small>03 /</small>对齐误差为零，为什么还会选错？</h2>
+<p>Wang 和 Isola 把归一化表征的两个性质拆开测量。常用的一组定义是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msub><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><msup><mi>x</mi><mo>+</mo></msup><mo stretchy="true" form="postfix">)</mo></mrow></msub><mo stretchy="false" form="postfix">∥</mo><msub><mi>z</mi><mi>x</mi></msub><mo>−</mo><msub><mi>z</mi><msup><mi>x</mi><mo>+</mo></msup></msub><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>U</mi><mo>=</mo><mo>log</mo><msub><mi>𝔼</mi><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow></msub><mo>exp</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>2</mn><mo stretchy="false" form="postfix">∥</mo><msub><mi>z</mi><mi>x</mi></msub><mo>−</mo><msub><mi>z</mi><mi>y</mi></msub><msup><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A=\mathbb E_{(x,x^+)}\|z_x-z_{x^+}\|^2,\qquad
+U=\log\mathbb E_{x,y}\exp(-2\|z_x-z_y\|^2).
+</annotation></semantics></math></p>
+<p>前者在正例对上取平均，后者通常对独立抽取的样本计算。数值越小，分别表示正例越靠近、随机点对整体越分散。它们适合诊断表示的变化，却没有替你定义下游任务。</p>
+<p>在这个小模型中，同背景正例的平方距离是零，跨背景同动作正例的平方距离是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">2(1-a)</annotation></semantics></math>。于是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>a</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+A=2(1-p)(1-a).
+</annotation></semantics></math></p>
+<p>当正例永远来自原背景时，无论检索器是否识别动作，对齐误差都为零。再把八个点上的动作标签打乱，所有点之间的距离分布保持原样，均匀性也完全不变，但动作检索的含义已经变了。</p>
+<p>我的做法是保留一个<strong>固定的跨背景正例集</strong>，与训练采样器分开版本管理。同一组表示同时报告训练对齐误差、跨背景对齐误差以及动作冲突间隔。出现分歧时，先看错例，别急着给三个指标加权求和。</p>
+<h2 id="s3"><small>04 /</small>降低温度会放大哪些错误？</h2>
+<p>对某个负例分数求导：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>∂</mi><mi>ℒ</mi></mrow><mrow><mi>∂</mi><msub><mi>s</mi><mi>j</mi></msub></mrow></mfrac><mo>=</mo><mfrac><msub><mi>P</mi><mi>j</mi></msub><mi>τ</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\frac{\partial\mathcal L}{\partial s_j}=\frac{P_j}{\tau}.
+</annotation></semantics></math></p>
+<p>若只有一个正例和一个负例，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mo>=</mo><msub><mi>s</mi><mo>−</mo></msub><mo>−</mo><msub><mi>s</mi><mo>+</mo></msub></mrow><annotation encoding="application/x-tex">\Delta=s_- -s_+</annotation></semantics></math>，梯度就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Δ</mi><mi>/</mi><mi>τ</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>τ</mi></mrow><annotation encoding="application/x-tex">\sigma(\Delta/\tau)/\tau</annotation></semantics></math>。负例已经远远落后时，降低温度可能让它几乎收不到梯度。若一个真同义句被错标为负例，且分数超过指定正例，降低温度就会放大错误信号。</p>
+<figure><img src="figures/fig3.svg" alt="温度与负例梯度" /><figcaption>图 3　按二候选公式直接计算。固定分数差时，两条曲线对低温的反应不同。这里测量对相似度的导数，参数梯度还取决于编码器。</figcaption></figure>
+<p><strong>先抽查梯度最大的负例。</strong> 按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>P</mi><mi>j</mi></msub><annotation encoding="application/x-tex">P_j</annotation></semantics></math> 从高到低查看，把人工确认的假负例概率之和除以所有负例的概率之和，就能估算有多少负例分数梯度在推开本该接受的样本。只审查头部时，这个比例是下界。</p>
+<h2 id="s4"><small>05 /</small>从视频检索迁移到三个场景</h2>
+<div class="scroll"><table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th>任务</th>
+<th>刻意保留的差异</th>
+<th>低成本检查</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>大语言模型检索</td>
+<td>否定、时间顺序、条件</td>
+<td>比较“付款后发货”的同义改写与“发货后付款”，按句式留出测试集</td>
+</tr>
+<tr class="even">
+<td>具身操作</td>
+<td>接触、离开、运动方向</td>
+<td>固定物体和机位，比较抓起与放下，另换一个机位重复</td>
+</tr>
+<tr class="odd">
+<td>世界模型</td>
+<td>决定未来的速度或动作</td>
+<td>固定最后一帧，改变历史速度，检查冻结表征能否读出方向</td>
+</tr>
+</tbody>
+</table></div>
+<p>在视频训练里，我会格外谨慎地使用时间反转增强。同一段视频倒放后仍然是同一个杯子，动作标签却可能变了。做物体检索时它能成为正例，做动作识别时它可能是最有用的负例。对于摔碎、泼水等不可逆过程，倒放还会引入不自然的物理轨迹，需要真实的反向动作做对照。</p>
+<p>我会先挑 50 条原视频，每条各配一个同动作异背景、一个反动作同背景的候选。冻结编码器，交换场景再测一次。记录动作胜率、平局率和间隔。按原视频分组统计，避免把同源片段当成独立证据。</p>
+<p>如果模型总跟着背景走，下一轮先固定训练量，单独增加跨背景正例。用同一批留出样本复测，同时检查找回原片的能力有没有下降。</p>
+<h2 id="s5"><small>06 /</small>研究进展与复现</h2>
+<p><a href="https://arxiv.org/abs/2606.01304">When Hard Negatives Hurt</a>（2026 年预印本）讨论了生成式困难负例的一个矛盾。生成器擅长写读起来合理的文本，检索器需要的是在相关性边界上违反关键条件的样本。对本文的启发是，生成负例时先指定只允许修改哪个事实，再独立验证修改后是否仍有可能是正确答案。以上据公开摘要整理，本文没有复现该论文。</p>
+<p>运行<a href="contrast.py">配套脚本</a>，只需要 Python 3.9 或更高版本。</p>
+<pre><code>python contrast.py &gt; contrast-local.csv</code></pre>
+<p>脚本对 6 种配对分布和 3 个温度分别搜索 10,001 个等间距权重。对照 <a href="contrast.csv">contrast.csv</a> 中的 18 行结果。这里没有随机种子、预训练权重或 GPU 依赖。网格精度为 0.0001，实验没有测量真实模型的泛化性能。</p>
+<p><strong>留给下一次训练的问题</strong>　如果模型在新背景下不认识旧动作，我会先数一数，训练时到底有多少次，只有看懂动作才能答对？</p>
+<h3 id="延伸阅读">延伸阅读</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1807.03748">Representation Learning with Contrastive Predictive Coding</a> · 从预测任务理解 InfoNCE。</li>
+<li><a href="https://proceedings.mlr.press/v119/wang20k.html">Understanding Contrastive Representation Learning through Alignment and Uniformity</a> · 球面表示的两个诊断量。</li>
+<li><a href="https://arxiv.org/abs/2007.00224">Debiased Contrastive Learning</a> · 负例中混入同类样本的影响。</li>
+</ul>
+<hr><p>系列阅读 · <a href="/posts/reward/">强化学习：奖励越来越高，机器人为什么开始扔杯子？</a></p></article></main><footer>© Mingyue Wu　 /　 研究笔记<a href="#">回到顶部 ↑</a></footer><dialog><button aria-label="关闭">×</button><img alt="技术图放大查看"></dialog>
+<script>
+let q=s=>document.querySelector(s),links=[...document.querySelectorAll('nav a')],d=q('dialog')
+function update(){q('progress').value=scrollY/(document.documentElement.scrollHeight-innerHeight);let active=links.filter(l=>q(l.hash).getBoundingClientRect().top<100).pop();links.forEach(l=>l.classList.toggle('on',l===active))}
+onscroll=update;onload=update;document.querySelectorAll('article img').forEach(i=>{i.tabIndex=0;i.onclick=()=>{d.querySelector('img').src=i.src;d.showModal()};i.onkeydown=e=>{if(e.key==='Enter')i.click()}});d.onclick=()=>d.close()
+</script></html>
