@@ -59,9 +59,16 @@ article .row{display:grid;grid-template-columns:auto 1fr 40px;gap:12px;align-ite
 .row span{background:var(--soft);border-radius:3px;overflow:hidden}.row i{display:block;background:var(--sea);height:13px}.row output{text-align:right;font-variant-numeric:tabular-nums}
 article aside{margin:24px 0;padding:14px 18px;background:var(--soft);border-left:3px solid var(--blue)}
 article table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums}article th,article td{padding:10px 4px;text-align:right;border-bottom:1px solid var(--rule)}article th:first-child,article td:first-child{text-align:left}
-article tr.pick{background:var(--soft);font-weight:650}
+article tr.dimension-choice{background:var(--soft);font-weight:650}
 article .end{margin-top:32px;padding-top:20px;border-top:1px solid var(--rule)}
 @media(max-width:540px){main article{padding-top:22px;font-size:16px}article figure{padding:14px}article .deck{font-size:16px}article table{font-size:14px}article .choices button{padding:5px 9px}article .row{gap:8px;font-size:14px}}
+</style><style>
+article .dimension-table{margin-top:12px;table-layout:fixed}
+article .dimension-table th:first-child{width:20%}
+article .dimension-table th:last-child{width:30%}
+article .dimension-table :is(th,td){white-space:nowrap;padding:11px 6px}
+article .dimension-table .dimension-choice td:first-child{color:var(--blue)}
+@media(max-width:420px){article .dimension-table{font-size:13px}article .dimension-table :is(th,td){padding:10px 2px}}
 </style></head><body id="top">
 <header><a class="brand" href="/" aria-label="吴明月首页"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.45"><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(0 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(20 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(40 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(80 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(100 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(120 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(140 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(160 20 20)"/></svg><span>Research Notes</span></a>
 <nav aria-label="主导航"><a href="/">首页</a><a href="/series/">系列</a><a aria-current="page" href="/topics/">研究专栏</a><a class="research-link" href="/research/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>深度研究</a><a href="/about/">关于</a></nav>
@@ -110,10 +117,10 @@ article .end{margin-top:32px;padding-top:20px;border-top:1px solid var(--rule)}
 <p>因此，维度选择要回到目标任务。假设有一亿条视频，每条存一个 FP16 向量。上线前约定，与 4,096 维基线相比，人物和动作检索的 Recall@10 都最多下降 0.5 个百分点。每条查询只有一个标注正例，进入前十就算命中。</p>
 <figure>
 <strong>最低哪一档能同时过线？</strong>
-<table aria-label="不同向量维度的模拟检索命中率及存储成本"><thead><tr><th>维度</th><th>找人</th><th>找动作</th><th>存储</th></tr></thead><tbody>
+<table class="dimension-table" aria-label="不同向量维度的模拟检索命中率及存储成本"><thead><tr><th>维度</th><th>找人</th><th>找动作</th><th>存储</th></tr></thead><tbody>
 <tr><td>128</td><td>92.0%</td><td>82.0%</td><td>25.6 GB</td></tr>
 <tr><td>512</td><td>94.1%</td><td>87.2%</td><td>102.4 GB</td></tr>
-<tr class="pick"><td>1,024</td><td>94.3%</td><td>89.0%</td><td>204.8 GB</td></tr>
+<tr class="dimension-choice"><td>1,024</td><td>94.3%</td><td>89.0%</td><td>204.8 GB</td></tr>
 <tr><td>4,096</td><td>94.5%</td><td>89.4%</td><td>819.2 GB</td></tr></tbody></table>
 <figcaption>表 2　命中率为模拟数据。存储按一亿条 × 维度 × 2 字节计算，1 GB 为十亿字节，不含索引和元数据。</figcaption>
 </figure>
