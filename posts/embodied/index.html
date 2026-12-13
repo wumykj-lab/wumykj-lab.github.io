@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>具身智能：相机更准了，机械臂为什么仍然抓空？ · 吴明月</title><meta name="description" content="传送带以每秒 0.4 米运送杯子。相机测到杯心时毫无误差，但从曝光到夹爪闭合过去了 100 毫秒。执行器准确到达相机给的位置，却离杯子已有 4 厘米。"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　22 OF 24</small><h1>具身智能</h1><p>相机更准了，机械臂为什么仍然抓空？</p><div class="meta">吴明月　 ·　 视频生成　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>传送带以每秒 0.4 米运送杯子。相机测到杯心时毫无误差，但从曝光到夹爪闭合过去了 100 毫秒。执行器准确到达相机给的位置，却离杯子已有 4 厘米。</p>
+<h2 id="s0">给每个坐标加上时间戳</h2>
+<p>设从观测到执行的总延迟为 L，真实速度 v 恒定。若按观测位置抓取，误差是这段时间的位移。若按估计速度提前瞄准，残差由速度估计误差决定。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mrow><mi mathvariant="normal">h</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>v</mi><mo stretchy="true" form="postfix">|</mo></mrow><mi>L</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>e</mi><mrow><mi mathvariant="normal">l</mi><mi mathvariant="normal">e</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">d</mi></mrow></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>v</mi><mo>−</mo><mover><mi>v</mi><mo accent="true">̂</mo></mover><mo stretchy="true" form="postfix">|</mo></mrow><mi>L</mi></mrow><annotation encoding="application/x-tex">
+e_{\mathrm{hold}}=|v|L,\qquad e_{\mathrm{lead}}=|v-\hat v|L
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>取真实速度 0.4 米每秒，估计速度 0.35 米每秒。把延迟从零扫到 200 毫秒，输出单位为毫米。这里假设总延迟可准确测量。</p>
+<figure><img src="experiment.svg" alt="总延迟（毫秒）与直接抓取误差（毫米）、速度补偿误差（毫米）的关系" /><figcaption>图 22　蓝色圆点为直接抓取误差（毫米），橙色菱形为速度补偿误差（毫米）。</figcaption></figure>
+<p>若夹爪允许的中心误差只有 10 毫米，不补偿时延迟上限为 25 毫秒。在 100 毫秒时，速度补偿把误差从 40 毫米降到 5 毫米。此时再把视觉定位误差优化 1 毫米，收益可能小于修正时间对齐。</p>
+<details><summary>查看 7 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">总延迟（毫秒）</th>
+<th style="text-align: right;">直接抓取误差（毫米）</th>
+<th style="text-align: right;">速度补偿误差（毫米）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">1.25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">2.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">3.75</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">7.5</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">80</td>
+<td style="text-align: right;">10</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>若杯子突然停下，旧速度会让补偿方向出错。若只知道平均延迟，系统抖动还会留下额外误差。几何上的中心偏差也没有覆盖抓取姿态、碰撞和摩擦。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>排查时先把曝光、推理结束、控制下发与夹爪闭合时间映射到同一时钟。在离线轨迹上注入固定延迟与抖动，按速度分组报告落点误差的高分位。静态物体也偏时，再排查相机外参与机械标定。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/2307.15818">RT-2: Vision-Language-Action Models Transfer Web Knowledge to Robotic Control</a></p>
+<p>RT-2 把视觉、语言和动作放进一个策略框架。部署这类模型仍要测闭环时延。本文的误差来自匀速运动学，与某一模型的实测延迟无关。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for ms in [0,25,50,75,100,150,200]: emit(ms,.4*ms,abs(.4-.35)*ms)</code></pre>
+</article></main><footer><a href="/posts/mbrl/">← 基于模型的强化学习</a><a href="/#series">全部 24 篇</a><a href="/posts/preference/">下一篇 · 偏好学习 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

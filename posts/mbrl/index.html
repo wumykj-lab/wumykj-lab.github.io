@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>基于模型的强化学习：规划器为什么专挑模型猜错的动作？ · 吴明月</title><meta name="description" content="想象一批候选轨迹，实际收益全为零。世界模型给每条轨迹加上独立且均值为零的预测误差。随机抽一条，没有系统偏差。挑最高分的那一条呢？"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　21 OF 24</small><h1>基于模型的强化学习</h1><p>规划器为什么专挑模型猜错的动作？</p><div class="meta">吴明月　 ·　 后训练　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>想象一批候选轨迹，实际收益全为零。世界模型给每条轨迹加上独立且均值为零的预测误差。随机抽一条，没有系统偏差。挑最高分的那一条呢？</p>
+<h2 id="s0">取最大值会改变误差分布</h2>
+<p>设每个预测以相等概率得到 +1 或 −1。只要有一条轨迹被高估，规划器就会选择一个 +1。只有所有候选都被低估，最大值才是 −1。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><munder><mo>max</mo><mi>i</mi></munder><msub><mover><mi>R</mi><mo accent="true">̂</mo></mover><mi>i</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><msup><mn>2</mn><mrow><mn>1</mn><mo>−</mo><mi>N</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
+\mathbb E[\max_i\hat R_i]=1-2^{1-N}
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>扫描候选数 N。第一列是被选中轨迹在原评分器上的期望分数；第二列用一套误差独立、同样无偏的模型复评同一条轨迹。真实收益始终为零。</p>
+<figure><img src="experiment.svg" alt="候选数与原评分器期望分、独立复评期望分的关系" /><figcaption>图 21　蓝色圆点为原评分器期望分，橙色菱形为独立复评期望分。</figcaption></figure>
+<p>从一条增加到八条，规划器报告的收益从零升到约 0.992，环境里一分也没有多赚。偏差出现在选择之后。即使每条轨迹单独看都无偏，也不能保证赢家无偏。</p>
+<details><summary>查看 7 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">候选数</th>
+<th style="text-align: right;">原评分器期望分</th>
+<th style="text-align: right;">独立复评期望分</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.875</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">0.96875</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.992188</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.999512</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>如果所有候选共享同一个误差，取最大不会产生这种额外乐观。如果不同候选本来就有真实质量差异，扩大搜索也可能找到更好的动作。实验刻意把真实收益固定，隔离出选择效应。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>我会用嵌套的候选集逐步增加搜索预算，同时记录规划分、独立复评分和真实回报。若只有规划分上升，先检查模型在赢家样本上的误差。两个模型共用训练数据时，误差可能相关，独立复评也需要环境回放校准。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/1912.01603">Dream to Control: Learning Behaviors by Latent Imagination</a></p>
+<p>Dreamer 在潜在想象轨迹中学习行为。这里用显式候选搜索说明策略如何偏向模型的乐观区域，并没有复现 Dreamer 的优化算法。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for n in [1,2,3,4,6,8,12]: emit(n,1-2**(1-n),0)</code></pre>
+</article></main><footer><a href="/posts/imitation/">← 模仿学习</a><a href="/#series">全部 24 篇</a><a href="/posts/embodied/">下一篇 · 具身智能 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

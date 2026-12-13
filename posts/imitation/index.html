@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>模仿学习：专家数据上 99% 正确，能走完一百步吗？ · 吴明月</title><meta name="description" content="把一段装配任务拆成一百个动作。模型在专家轨迹上每步准确率 99%。产品经理问，一百次装配大概有多少次成功？还需要知道模型出错后会发生什么。"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　20 OF 24</small><h1>模仿学习</h1><p>专家数据上 99% 正确，能走完一百步吗？</p><div class="meta">吴明月　 ·　 后训练　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>把一段装配任务拆成一百个动作。模型在专家轨迹上每步准确率 99%。产品经理问，一百次装配大概有多少次成功？还需要知道模型出错后会发生什么。</p>
+<h2 id="s0">错误会改变下一次输入</h2>
+<p>先从最苛刻的世界开始。只要还没犯错，下一步正确的条件概率就是 0.99。任何一次偏离都会永久失败。另一套系统能立即修复其中八成偏离，修复不占额外时间，随后回到原路径。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">完成</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mrow><mo stretchy="true" form="prefix">[</mo><mn>1</mn><mo>−</mo><mi>ϵ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>H</mi></msup></mrow><annotation encoding="application/x-tex">
+P(\text{完成})=[1-\epsilon(1-r)]^H
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>令错误率为 0.01，恢复概率 r 分别为 0 与 0.8。比较相同的局部错误率在不同任务长度下对应的整段成功率。</p>
+<figure><img src="experiment.svg" alt="动作数与无恢复成功率（%）、可恢复成功率（%）的关系" /><figcaption>图 20　蓝色圆点为无恢复成功率（%），橙色菱形为可恢复成功率（%）。</figcaption></figure>
+<p>走一百步，两个结果分别约为 36.6% 和 81.9%。这个差距来自恢复假设。现实里若第一次偏离把机器人送入从没见过的状态，后续错误率可能更高。</p>
+<details><summary>查看 6 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">动作数</th>
+<th style="text-align: right;">无恢复成功率（%）</th>
+<th style="text-align: right;">可恢复成功率（%）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">99</td>
+<td style="text-align: right;">99.8</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">90.4382</td>
+<td style="text-align: right;">98.0179</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">25</td>
+<td style="text-align: right;">77.7821</td>
+<td style="text-align: right;">95.1182</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">50</td>
+<td style="text-align: right;">60.5006</td>
+<td style="text-align: right;">90.4747</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">36.6032</td>
+<td style="text-align: right;">81.8567</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">200</td>
+<td style="text-align: right;">13.398</td>
+<td style="text-align: right;">67.0052</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>公式用的是路径存活条件下的风险。离线专家帧准确率不能直接当成这个量。动作标签也可能有多个正确解，模仿误差未必造成任务失败。这里给出两个可能的世界，不能据此预测真实系统的成功率。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>如果还有一小时专家时间，我会先收集策略自己走出的失败前缀，在偏离后的状态请专家给恢复动作。用同样时长的新专家顺利示范作对照，分别测首次偏离时间、恢复率与整段成功率。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/1011.0686">A Reduction of Imitation Learning and Structured Prediction to No-Regret Online Learning</a></p>
+<p>DAgger 通过迭代收集学习策略访问的状态并请求专家标注，改变训练分布。它并不保证文中假设的 80% 恢复率，后者必须从任务回放中估计。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for h in [1,10,25,50,100,200]: emit(h,100*.99**h,100*.998**h)</code></pre>
+</article></main><footer><a href="/posts/world/">← 世界模型</a><a href="/#series">全部 24 篇</a><a href="/posts/mbrl/">下一篇 · 基于模型的强化学习 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

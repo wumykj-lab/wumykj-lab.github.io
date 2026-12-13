@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>智能体与长期规划：什么时候值得多问一句？ · 吴明月</title><meta name="description" content="一个日程助手收到“把周五的会挪到下午”。它找到了两个同名会议。直接执行可能改错，先问一句会打断用户。长程规划的第一步，有时是判断眼下的信息值多少钱。"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　24 OF 24</small><h1>智能体与长期规划</h1><p>什么时候值得多问一句？</p><div class="meta">吴明月　 ·　 后训练　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>一个日程助手收到“把周五的会挪到下午”。它找到了两个同名会议。直接执行可能改错，先问一句会打断用户。长程规划的第一步，有时是判断眼下的信息值多少钱。</p>
+<h2 id="s0">把提问当成一个动作</h2>
+<p>设当前最可能的解释正确概率为 p。正确操作得 1，误操作得 −4。澄清一次花费 0.2，回答后选对的概率为 0.98。先忽略其他动作和未来收益，用期望效用比较两个选择。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">c</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><mn>5</mn><mi>p</mi><mo>−</mo><mn>4</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>V</mi><mrow><mi mathvariant="normal">a</mi><mi mathvariant="normal">s</mi><mi mathvariant="normal">k</mi></mrow></msub><mo>=</mo><mn>5</mn><mo>×</mo><mn>0.98</mn><mo>−</mo><mn>4</mn><mo>−</mo><mn>0.2</mn><mo>=</mo><mn>0.7</mn></mrow><annotation encoding="application/x-tex">
+V_{\mathrm{act}}=5p-4,\qquad V_{\mathrm{ask}}=5\times0.98-4-0.2=0.7
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>扫描当前置信度，比较立即行动和先澄清的收益。这里 p 必须是经过校准的正确率。模型自己说“我有九成把握”并不能直接代入。</p>
+<figure><img src="experiment.svg" alt="当前正确概率与直接行动效用、先澄清效用的关系" /><figcaption>图 24　蓝色圆点为直接行动效用，橙色菱形为先澄清效用。</figcaption></figure>
+<p>当 p 低于 0.94，提问在这组假设下更划算。若操作容易撤回，把错误代价从 4 降到 1，阈值就变成 0.88。一个阈值不适合所有工具，切换任务后需要重新估算成本。</p>
+<details><summary>查看 8 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">当前正确概率</th>
+<th style="text-align: right;">直接行动效用</th>
+<th style="text-align: right;">先澄清效用</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">-1.5</td>
+<td style="text-align: right;">0.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.65</td>
+<td style="text-align: right;">-0.75</td>
+<td style="text-align: right;">0.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.94</td>
+<td style="text-align: right;">0.7</td>
+<td style="text-align: right;">0.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.96</td>
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">0.7</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.98</td>
+<td style="text-align: right;">0.9</td>
+<td style="text-align: right;">0.7</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.7</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>若用户没有回复、澄清可能制造新歧义，提问价值会变化。若系统可以先读取会议参与人，低成本观察还可能优于两个选项。涉及必须授权的操作，效用计算不能替代权限要求。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>评测智能体时，我会把历史任务按置信度分桶，记录真实正确率、澄清率、纠错时间和最终成功率。再在同一组可回放任务上，允许一次低成本只读查询。比较三种策略，才能区分规划进步和单纯多调用工具。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></p>
+<p>ReAct 交替组织推理、行动与环境观察。从第一篇的角度接缝到这里的意图歧义，贯穿整个系列的判断是：当前表示漏掉了什么信息，它会怎样改变下一步选择，又能否用更低成本把它找回来？</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for p in [.5,.65,.8,.9,.94,.96,.98,1]: emit(p,5*p-4,5*.98-4-.2)</code></pre>
+</article></main><footer><a href="/posts/preference/">← 偏好学习</a><a href="/#series">全部 24 篇</a><a href="/#series">返回全系列 ↑</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

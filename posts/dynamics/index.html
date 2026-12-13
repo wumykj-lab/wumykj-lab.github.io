@@ -1,0 +1,76 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>动力系统学习：下一帧误差更小，为什么十步后漂得更远？ · 吴明月</title><meta name="description" content="两种模型都在预测一个逐渐停下的小车。甲每步略微放大速度，乙每步衰减得太快。只看下一帧，甲更准。给它们相同的起点，让各自的输出喂回自己，排序还会相同吗？"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　18 OF 24</small><h1>动力系统学习</h1><p>下一帧误差更小，为什么十步后漂得更远？</p><div class="meta">吴明月　 ·　 视频生成　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>两种模型都在预测一个逐渐停下的小车。甲每步略微放大速度，乙每步衰减得太快。只看下一帧，甲更准。给它们相同的起点，让各自的输出喂回自己，排序还会相同吗？</p>
+<h2 id="s0">重复使用一次误差</h2>
+<p>把速度归一化到 1，真实系统每步保留 0.99 倍速度。甲学到 1.01，乙学到 0.96。从同一起点出发，滚动 H 次后，预测误差可以直接算出来。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>H</mi></msub><mo>=</mo><msup><mi>a</mi><mi>H</mi></msup><msub><mi>v</mi><mn>0</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>e</mi><mi>H</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><msup><mover><mi>a</mi><mo accent="true">̂</mo></mover><mi>H</mi></msup><mo>−</mo><msup><mi>a</mi><mi>H</mi></msup><mo stretchy="true" form="postfix">|</mo></mrow><mspace width="0.167em"></mspace><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>v</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">
+v_H=a^H v_0,\qquad e_H=|\hat a^H-a^H|\,|v_0|
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>不添加随机扰动，不重新注入真实状态。用同一个公式分别计算两个模型在不同预测距离上的绝对误差。</p>
+<figure><img src="experiment.svg" alt="预测步数与甲的速度误差、乙的速度误差的关系" /><figcaption>图 18　蓝色圆点为甲的速度误差，橙色菱形为乙的速度误差。</figcaption></figure>
+<p>第一步甲错 0.02，乙错 0.03。到第 40 步，甲误差约 0.82，乙约 0.47。甲把本来衰减的模式变成了增长模式。把预测时长无限拉长，乙的绝对误差甚至会趋近零，因为它和真值都停下了。</p>
+<details><summary>查看 8 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">预测步数</th>
+<th style="text-align: right;">甲的速度误差</th>
+<th style="text-align: right;">乙的速度误差</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.02</td>
+<td style="text-align: right;">0.03</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.10002</td>
+<td style="text-align: right;">0.135617</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.20024</td>
+<td style="text-align: right;">0.239549</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.402283</td>
+<td style="text-align: right;">0.375905</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0.608149</td>
+<td style="text-align: right;">0.445843</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">40</td>
+<td style="text-align: right;">0.819892</td>
+<td style="text-align: right;">0.473606</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">1.26954</td>
+<td style="text-align: right;">0.460804</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">2.33878</td>
+<td style="text-align: right;">0.349162</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>因此只比较终点也会误导。乙可能提前很久就停下。若关心刹停距离，还要累加每一步的位移；若关心碰撞，则看事件发生时刻。非线性系统还可能在不同状态区域表现出完全不同的稳定性。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>训练长视频预测器时，我会把真实前缀下的单步误差和自由滚动曲线并排。再每隔固定帧数注入一次真值，检查漂移能否恢复。若重置后仍有同方向偏差，优先查单步模型与观测标定。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/1806.07366">Neural Ordinary Differential Equations</a></p>
+<p>Neural Ordinary Differential Equations 提供连续时间建模视角。这里直接选离散更新，使学习到的增长率偏差与数值积分误差分离。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for h in [1,5,10,20,30,40,60,100]: emit(h,abs(1.01**h-.99**h),abs(.96**h-.99**h))</code></pre>
+</article></main><footer><a href="/posts/predictive/">← 预测式表示学习</a><a href="/#series">全部 24 篇</a><a href="/posts/world/">下一篇 · 世界模型 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

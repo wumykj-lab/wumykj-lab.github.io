@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>解耦表示学习：能完美重建，为什么改动作还会换脸？ · 吴明月</title><meta name="description" content="假设生成器有两个旋钮，分别控制人物身份和动作。训练集重建得一模一样。你调第二个旋钮，人物却跟着变了。重建损失能发现这个错误吗？"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　06 OF 24</small><h1>解耦表示学习</h1><p>能完美重建，为什么改动作还会换脸？</p><div class="meta">吴明月　 ·　 表示学习　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>假设生成器有两个旋钮，分别控制人物身份和动作。训练集重建得一模一样。你调第二个旋钮，人物却跟着变了。重建损失能发现这个错误吗？</p>
+<h2 id="s0">同一张图可以有很多套坐标</h2>
+<p>把身份与动作暂时简化成两个连续属性。编码器把平面旋转一个角度，解码器再转回来。正交矩阵的逆等于转置，所以每个输入都能精确恢复。若输入服从标准二维高斯，旋转后的联合分布也不变。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><msub><mi>R</mi><mi>θ</mi></msub><mi>x</mi><mo>,</mo><mspace width="2.0em"></mspace><mover><mi>x</mi><mo accent="true">̂</mo></mover><mo>=</mo><msubsup><mi>R</mi><mi>θ</mi><mi>⊤</mi></msubsup><mi>z</mi><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">
+z=R_\theta x,\qquad \hat x=R_\theta^\top z=x
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>给第二个隐坐标加 1，再解码。对比身份与动作的变化绝对值。为了让变化可比，两个原始属性都按一个标准差作为单位。</p>
+<figure><img src="experiment.svg" alt="旋转角度（度）与身份变化、动作变化的关系" /><figcaption>图 06　蓝色圆点为身份变化，橙色菱形为动作变化。</figcaption></figure>
+<p>转到 45°，一次编辑让两个属性各变化约 0.707。即使重建误差一直为零、潜变量仍然独立，用户想要的编辑接口也已经失效。到 90°，两个轴只是换了名字，重新分配控制轴可以修复它。</p>
+<details><summary>查看 7 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">旋转角度（度）</th>
+<th style="text-align: right;">身份变化</th>
+<th style="text-align: right;">动作变化</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">15</td>
+<td style="text-align: right;">0.258819</td>
+<td style="text-align: right;">0.965926</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0.866025</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">45</td>
+<td style="text-align: right;">0.707107</td>
+<td style="text-align: right;">0.707107</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">0.866025</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">75</td>
+<td style="text-align: right;">0.965926</td>
+<td style="text-align: right;">0.258819</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>如果允许任意线性组合，旋转可以被撤销。这个实验否定的是“精确重建能自动指定每个坐标的语义”。它没有否定从整个表示中解码属性的可能性。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>做视频编辑时，可以先用少数配对样本确定哪条方向控制动作，再固定身份、背景与随机种子，逐级增加编辑强度。横轴用实际动作变化，纵轴用身份漂移。只比漂移会奖励什么都没改的模型。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/1811.12359">Challenging Common Assumptions in the Unsupervised Learning of Disentangled Representations</a></p>
+<p>Locatello 等人讨论了无监督解耦所需的归纳偏置。旋转反例展示了其中一种不可辨识性。配对干预、时间结构和已知变换都能提供额外约束。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for d in [0,15,30,45,60,75,90]: emit(d,abs(sin(radians(d))),abs(cos(radians(d))))</code></pre>
+</article></main><footer><a href="/posts/bottleneck/">← 信息瓶颈</a><a href="/#series">全部 24 篇</a><a href="/posts/equivariance/">下一篇 · 等变学习 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

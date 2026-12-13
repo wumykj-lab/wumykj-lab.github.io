@@ -1,0 +1,63 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>扩散模型：同一个去噪误差，为什么换个时间步就变了？ · 吴明月</title><meta name="description" content="两个检查点在噪声预测上的均方误差相同，重建干净图像的误差却相差几十倍。先检查两个日志采用的时间步和预测目标。仅仅把同一误差换算到另一个坐标里，就可能产生很大的倍数。"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　12 OF 24</small><h1>扩散模型</h1><p>同一个去噪误差，为什么换个时间步就变了？</p><div class="meta">吴明月　 ·　 生成模型　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>两个检查点在噪声预测上的均方误差相同，重建干净图像的误差却相差几十倍。先检查两个日志采用的时间步和预测目标。仅仅把同一误差换算到另一个坐标里，就可能产生很大的倍数。</p>
+<h2 id="s0">从加噪式倒推误差</h2>
+<p>写成信号系数 a 与噪声系数 b 的线性组合，其中两者平方和为 1。若模型预测噪声，把它代回加噪公式即可估计干净样本。这里固定同一个带噪输入，不做截断。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mi>a</mi><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>b</mi><mi>ϵ</mi><mo>,</mo><mspace width="2.0em"></mspace><msub><mover><mi>x</mi><mo accent="true">̂</mo></mover><mn>0</mn></msub><mo>−</mo><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mi>−</mi><mfrac><mi>b</mi><mi>a</mi></mfrac><mrow><mo stretchy="true" form="prefix">(</mo><mover><mi>ϵ</mi><mo accent="true">̂</mo></mover><mo>−</mo><mi>ϵ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">
+x_t=ax_0+b\epsilon,\qquad \hat x_0-x_0=-\frac b a(\hat\epsilon-\epsilon)
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>把信噪比定义为 a 的平方除以 b 的平方。给每个噪声预测都加上 0.1 的标量偏差，比较两种坐标中的平方误差。横轴是信噪比的常用对数。</p>
+<figure><img src="experiment.svg" alt="log10 信噪比与噪声平方误差、干净信号平方误差的关系" /><figcaption>图 12　蓝色圆点为噪声平方误差，橙色菱形为干净信号平方误差。</figcaption></figure>
+<p>信噪比从 100 降到 0.01，噪声误差始终为 0.01，干净信号误差从 0.0001 增大到 1。把不同时间步直接平均，等于默认接受了一种隐含权重。模型间只要采样分布改变，平均值就可能改变。</p>
+<details><summary>查看 5 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">log10 信噪比</th>
+<th style="text-align: right;">噪声平方误差</th>
+<th style="text-align: right;">干净信号平方误差</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">-2</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.01</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.001</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.01</td>
+<td style="text-align: right;">0.0001</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>这个等式针对单次反解，要求 a 不为零。它没有考虑后续去噪可能纠正误差，也不适用于随意套用到速度参数化、裁剪或动态阈值之后的输出。高噪声处的反解误差大，也不意味着那一段最值得加训练权重。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>比较视频模型时，我会缓存同一批样本、噪声、时间步与条件，按对数信噪比分桶。每桶同时记原始目标误差、反解误差和样本数。最后用固定提示词、固定随机种子的动作评测检查排序是否一致，再判断哪个桶有预测价值。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/2006.11239">Denoising Diffusion Probabilistic Models</a></p>
+<p>DDPM 给出了从正向加噪到反向生成的训练框架。这里抽取其中一个代数环节，可以用来测试验证损失的单位与权重，无需完整训练。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for j in [-2,-1,0,1,2]:
+    snr=10**j; a=sqrt(snr/(1+snr)); b=sqrt(1-a*a)
+    emit(j,.1**2,(b*.1/a)**2)</code></pre>
+</article></main><footer><a href="/posts/score/">← 分数匹配</a><a href="/#series">全部 24 篇</a><a href="/posts/flow/">下一篇 · 流匹配 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>流匹配：每条训练路径都是直线，采样为什么还要多步？ · 吴明月</title><meta name="description" content="让左边的点向右匀速移动，右边的点向左匀速移动。单看每条轨迹，知道一次速度就能走到终点。模型在中途看到一个位置，却未必知道它来自哪条轨迹。"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　13 OF 24</small><h1>流匹配</h1><p>每条训练路径都是直线，采样为什么还要多步？</p><div class="meta">吴明月　 ·　 生成模型　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>让左边的点向右匀速移动，右边的点向左匀速移动。单看每条轨迹，知道一次速度就能走到终点。模型在中途看到一个位置，却未必知道它来自哪条轨迹。</p>
+<h2 id="s0">条件速度与模型看到的速度</h2>
+<p>设起点和终点是两个独立的标准高斯变量。每次配对后沿直线插值，训练标签为终点减起点。平方损失下，只看当前位置和时间的最佳预测是条件均值。由联合高斯的协方差可得</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>𝔼</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>X</mi><mn>1</mn></msub><mo>−</mo><msub><mi>X</mi><mn>0</mn></msub><mo>∣</mo><msub><mi>X</mi><mi>t</mi></msub><mo>=</mo><mi>x</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mfrac><mrow><mn>2</mn><mi>t</mi><mo>−</mo><mn>1</mn></mrow><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mi>t</mi><mn>2</mn></msup></mrow></mfrac><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+v(x,t)=\mathbb E[X_1-X_0\mid X_t=x]=\frac{2t-1}{(1-t)^2+t^2}x.
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>沿这个场积分，从任意起点出发，精确解是起点乘以插值分布的标准差。起点取 1，终点也应为 1。用显式欧拉法试几种步数，比较终点缩放系数与真值。</p>
+<figure><img src="experiment.svg" alt="欧拉步数与数值终点、精确终点的关系" /><figcaption>图 13　蓝色圆点为数值终点，橙色菱形为精确终点。</figcaption></figure>
+<p>一步时，初始速度是 −1，所有样本都会被按比例压到零。真实的边缘流先收缩，在中点达到原尺度的约 0.707，随后展开。原始配对直线的恒定速度，在条件平均后变成了随时间变化的速度场。</p>
+<details><summary>查看 6 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">欧拉步数</th>
+<th style="text-align: right;">数值终点</th>
+<th style="text-align: right;">精确终点</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.72</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.850822</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.922704</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">32</td>
+<td style="text-align: right;">0.960614</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>如果直接把每个起点与自身配对，速度恒为零。相同的起止分布，这回一步就精确。另一个有用的修正是把欧拉法换成高阶方法，但比较时需要按网络调用次数核算成本。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>视频推理中，我会先用解析场确认时间方向和更新式，再在同一批初始噪声上对比不同步数。用高精度数值解检查路径误差，用人工盲评看质量差异。这两类结果可能不一致。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/2210.02747">Flow Matching for Generative Modeling</a></p>
+<p>Flow Matching for Generative Modeling 区分了条件路径和边缘向量场。Mean Flows for One-step Generative Modeling 进一步研究时间区间的平均速度，提示我们区分瞬时速度与一次大步所需的位移。 相关延伸：<a href="https://arxiv.org/abs/2505.13447">Mean Flows</a>。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for n in [1,2,4,8,16,32]:
+    x=1.
+    for i in range(n):
+        t=i/n; x+=x*(2*t-1)/((1-t)**2+t*t)/n
+    emit(n,x,1)</code></pre>
+</article></main><footer><a href="/posts/diffusion/">← 扩散模型</a><a href="/#series">全部 24 篇</a><a href="/posts/vae/">下一篇 · 变分自编码器 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

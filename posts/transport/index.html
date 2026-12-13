@@ -1,0 +1,61 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>最优传输：起点和终点完全相同，训练路径能差多少？ · 吴明月</title><meta name="description" content="左边两个点位于 −1 和 1，右边的目标位于 −2 和 2。把各自同侧的点连起来，或者交换终点，最后都能得到正确的目标分布。若要训练一个速度场，两套数据给出的监督会一样吗？"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　10 OF 24</small><h1>最优传输</h1><p>起点和终点完全相同，训练路径能差多少？</p><div class="meta">吴明月　 ·　 生成模型　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>左边两个点位于 −1 和 1，右边的目标位于 −2 和 2。把各自同侧的点连起来，或者交换终点，最后都能得到正确的目标分布。若要训练一个速度场，两套数据给出的监督会一样吗？</p>
+<h2 id="s0">耦合决定了谁去哪里</h2>
+<p>最优传输在保持源和目标边缘分布不变的前提下，选择期望代价最小的联合分布。这里每个点概率各半，使用平方位移作代价。令 p 为交换终点的概率。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>⋅</mo><msup><mn>1</mn><mn>2</mn></msup><mo>+</mo><mi>p</mi><mo>⋅</mo><msup><mn>3</mn><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>+</mo><mn>8</mn><mi>p</mi></mrow><annotation encoding="application/x-tex">
+C(p)=(1-p)\cdot1^2+p\cdot3^2=1+8p
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>让配对点在单位时间内沿直线匀速运动。比较整批轨迹的平均平方速度与交换配对下在三分之一时刻出现的位置冲突。冲突项记录在原点相遇、却要求相反速度的样本质量。</p>
+<figure><img src="experiment.svg" alt="交换概率与平均平方速度、冲突样本占比（0 到 1）的关系" /><figcaption>图 10　蓝色圆点为平均平方速度，橙色菱形为冲突样本占比（0 到 1）。</figcaption></figure>
+<p>独立随机配对对应 p 为 0.5，代价为 5；同侧配对代价为 1。交换配对时，从 −1 出发要求速度 +3，从 1 出发要求 −3。三分之一时刻它们都在零点。只给位置与时刻，平方损失最好的预测是零。</p>
+<details><summary>查看 5 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">交换概率</th>
+<th style="text-align: right;">平均平方速度</th>
+<th style="text-align: right;">冲突样本占比（0 到 1）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">0.25</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0.5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">0.75</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>精确相遇只持续一个时刻，在连续时间均匀采样下概率为零。不能据此宣称积分损失一定很大。可进一步给位置加入小幅噪声，检查近邻中的速度方差，看看冲突是否扩展到有实际质量的区域。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>对视频潜变量做批内匹配时，我会同时记录位移平方、近邻速度方差、匹配耗时和固定采样步数下的质量。若像素代价更偏好同背景而非同动作，最优解可能忠实地优化了错误的距离。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/1306.0895">Sinkhorn Distances: Lightspeed Computation of Optimal Transportation Distances</a></p>
+<p>Cuturi 的 Sinkhorn 距离引入熵正则以便高效求解。这里穷举两个端点的配对，无需算法近似。批内求得的解也不自动等于整个数据分布上的最优耦合。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for p in [0,.25,.5,.75,1]: emit(p,(1-p)*1+p*9,p)</code></pre>
+</article></main><footer><a href="/posts/energy/">← 能量模型</a><a href="/#series">全部 24 篇</a><a href="/posts/score/">下一篇 · 分数匹配 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

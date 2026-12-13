@@ -1,0 +1,71 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>等变学习：转动相机后，抓取方向该不该一起转？ · 吴明月</title><meta name="description" content="一张图旋转 90°，杯子仍然是杯子。可是把手从右侧到了上方。识别模型给出同一类别很合理，抓取模型若还往右伸手，就会抓空。关键在于输出使用哪个坐标系。"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　07 OF 24</small><h1>等变学习</h1><p>转动相机后，抓取方向该不该一起转？</p><div class="meta">吴明月　 ·　 表示学习　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>一张图旋转 90°，杯子仍然是杯子。可是把手从右侧到了上方。识别模型给出同一类别很合理，抓取模型若还往右伸手，就会抓空。关键在于输出使用哪个坐标系。</p>
+<h2 id="s0">先写出输出应该怎样变化</h2>
+<p>令 g 是图像旋转，ρ 是它对输出的作用。若输出是类别，ρ 可以取恒等变换。若输出是图像坐标中的方向向量，ρ 就应当是同角度旋转。把两种操作顺序的差作为误差。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo>,</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo stretchy="false" form="postfix">∥</mo><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>ρ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>g</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">
+e(g,x)=\|f(gx)-\rho(g)f(x)\|_2
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>原始把手指向单位向量 (1,0)。一个预测器永远输出向右，另一个理想预测器随图像同步转动。这里只测平面方向，角度按数学坐标系定义。</p>
+<figure><img src="experiment.svg" alt="图像旋转角度（度）与固定方向误差、同步旋转误差的关系" /><figcaption>图 07　蓝色圆点为固定方向误差，橙色菱形为同步旋转误差。</figcaption></figure>
+<p>固定输出的误差等于单位圆弦长。90° 时约为 1.414，180° 时为 2。模型在原图上完全正确，仍可能在变换后系统性地犯错。</p>
+<details><summary>查看 7 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">图像旋转角度（度）</th>
+<th style="text-align: right;">固定方向误差</th>
+<th style="text-align: right;">同步旋转误差</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">30</td>
+<td style="text-align: right;">0.517638</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">60</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">90</td>
+<td style="text-align: right;">1.41421</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">120</td>
+<td style="text-align: right;">1.73205</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">150</td>
+<td style="text-align: right;">1.93185</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">180</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>还有一条容易漏掉的反例：始终输出零向量也满足旋转等变关系。它没有有效方向。实际评测必须同时验证向量长度、绝对抓取误差和等变误差。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>若输出是在机器人基座坐标系里的动作，仅仅滚转相机并同步更新外参，目标动作可能根本不用旋转。我会先用已知标定点验证坐标变换，再给图像做增强。混淆主动旋转物体与被动改变坐标系，会把正确标签改错。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/1602.07576">Group Equivariant Convolutional Networks</a></p>
+<p>Group Equivariant Convolutional Networks 把指定群的变换关系编码进网络。部署前仍需检查离散采样、插值和图像边界引入的偏差。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for d in [0,30,60,90,120,150,180]: emit(d,hypot(cos(radians(d))-1,sin(radians(d))),0)</code></pre>
+</article></main><footer><a href="/posts/disentangle/">← 解耦表示学习</a><a href="/#series">全部 24 篇</a><a href="/posts/self-supervision/">下一篇 · 自监督学习 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

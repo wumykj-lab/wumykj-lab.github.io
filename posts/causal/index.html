@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>因果表示学习：看见刹车灯亮，能让车停下来吗？ · 吴明月</title><meta name="description" content="视频中，刹车灯亮起时，车辆经常减速。模型据此预测减速很有用。但如果编辑器只把灯涂亮，预测器是否也应该让车减速？观测和干预在这里问的是两个不同问题。"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　16 OF 24</small><h1>因果表示学习</h1><p>看见刹车灯亮，能让车停下来吗？</p><div class="meta">吴明月　 ·　 表示学习　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>视频中，刹车灯亮起时，车辆经常减速。模型据此预测减速很有用。但如果编辑器只把灯涂亮，预测器是否也应该让车减速？观测和干预在这里问的是两个不同问题。</p>
+<h2 id="s0">先画出变量之间的关系</h2>
+<p>设制动 B 同时影响灯光 L 和减速 Y。制动概率为 20%，制动时灯必亮。没有制动时灯以概率 p 误亮。为了隔离因果结构，规定减速完全由制动决定，灯本身不影响速度。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>L</mi><mo>=</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>0.2</mn><mrow><mn>0.2</mn><mo>+</mo><mn>0.8</mn><mi>p</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>Y</mi><mo>=</mo><mn>1</mn><mo>∣</mo><mi>d</mi><mi>o</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>L</mi><mo>=</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">
+P(Y=1\mid L=1)=\frac{0.2}{0.2+0.8p},\qquad P(Y=1\mid do(L=1))=0.2
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>第一种操作筛选已经亮灯的片段，第二种操作把所有片段的灯都设为亮，保持原来的制动状态。改变误亮率，看两条曲线何时重合。</p>
+<figure><img src="experiment.svg" alt="误亮概率与看到灯亮后的减速率（%）、强制亮灯后的减速率（%）的关系" /><figcaption>图 16　蓝色圆点为看到灯亮后的减速率（%），橙色菱形为强制亮灯后的减速率（%）。</figcaption></figure>
+<p>误亮率为零时，看到灯亮意味着一定减速。强制打开灯却仍只有 20% 的车减速。预测关联在这里达到最强，直接操纵灯光的因果效应仍为零。</p>
+<details><summary>查看 6 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">误亮概率</th>
+<th style="text-align: right;">看到灯亮后的减速率（%）</th>
+<th style="text-align: right;">强制亮灯后的减速率（%）</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">100</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.05</td>
+<td style="text-align: right;">83.3333</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.1</td>
+<td style="text-align: right;">71.4286</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">55.5556</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">33.3333</td>
+<td style="text-align: right;">20</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">20</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>从观测视频本身通常无法唯一恢复这些箭头。若研究的是后车司机的反应，前车灯光还可能真有影响。更换预测对象，就必须重新审查因果图。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>给视频世界模型设计两组配对测试。第一组只改灯光，第二组施加制动。保持初速与路况一致，分别测本车速度对两个干预的敏感性。图像编辑可能制造分布外痕迹，最好在可控模拟器里重复，并加一组不改变机制的外观编辑作对照。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/2102.11107">Towards Causal Representation Learning</a></p>
+<p>Towards Causal Representation Learning 讨论如何从高维观测中识别具有因果含义的变量。这里先给定结构，再计算它的可检验推论，离自动发现机制还有一步。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for p in [0,.05,.1,.2,.5,1]: emit(p,100*.2/(.2+.8*p),20)</code></pre>
+</article></main><footer><a href="/posts/consistency/">← 一致性模型</a><a href="/#series">全部 24 篇</a><a href="/posts/predictive/">下一篇 · 预测式表示学习 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

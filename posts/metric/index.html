@@ -1,0 +1,66 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>度量学习：换一把尺子，最近的视频就变了 · 吴明月</title><meta name="description" content="在厨房拿起杯子的查询里，A 是阳台拿起，B 是厨房放下。第 02 篇对比学习笔记改变了训练配对。这次把编码器彻底冻结，只允许修改检索时的距离。能把选错的候选救回来吗？"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　04 OF 24</small><h1>度量学习</h1><p>换一把尺子，最近的视频就变了</p><div class="meta">吴明月　 ·　 表示学习　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>在厨房拿起杯子的查询里，A 是阳台拿起，B 是厨房放下。第 02 篇对比学习笔记改变了训练配对。这次把编码器彻底冻结，只允许修改检索时的距离。能把选错的候选救回来吗？</p>
+<h2 id="s0">先问特征里还有没有动作</h2>
+<p>把查询放在原点。横轴是动作差异，纵轴是背景差异。A 在 (0,2)，B 在 (1,0)。欧氏距离选 B，因为背景坐标的变化幅度更大。给横轴乘一个非负权重 w，可以单独改变动作的代价。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>d</mi><mi>w</mi><mn>2</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>w</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>y</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
+d_w^2(x,y)=w(x_1-y_1)^2+(x_2-y_2)^2
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>扫过六个权重，画出到 A 和 B 的平方距离。分数越小越近。权重为零时，不同动作可能距离为零，严格说得到的是伪度量。</p>
+<figure><img src="experiment.svg" alt="动作权重 w与A 的平方距离、B 的平方距离的关系" /><figcaption>图 04　蓝色圆点为A 的平方距离，橙色菱形为B 的平方距离。</figcaption></figure>
+<p>临界点是 4。若希望 A 至少领先 1 个平方距离单位，就需要 w 至少为 5。这正好解释了三元组损失里的间隔：让正确候选排在前面，还要留出抵御小扰动的余量。</p>
+<details><summary>查看 6 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">动作权重 w</th>
+<th style="text-align: right;">A 的平方距离</th>
+<th style="text-align: right;">B 的平方距离</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">5</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">8</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>把 B 改成 (0,0)，再大的有限权重也不能让 A 胜出。动作信息在编码阶段已经丢失。另一种失败更隐蔽：把背景坐标换一个单位，临界点就变了。比较权重前先锁定特征归一化。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>我会在同一份冻结向量上比较余弦、标准化欧氏距离和带正则的线性投影。用训练集学投影，用新机位测动作检索，同时保留原片检索作对照。若新距离只改善训练机位，先查投影有没有记住场景。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/1503.03832">FaceNet: A Unified Embedding for Face Recognition and Clustering</a></p>
+<p>FaceNet 用三元组约束学习嵌入。本文只改二维对角权重，可以把距离选择与特征学习的作用拆开。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for w in [0,1,2,4,5,8]: emit(w, 2**2, w*1**2)</code></pre>
+</article></main><footer><a href="/posts/reward/">← 强化学习</a><a href="/#series">全部 24 篇</a><a href="/posts/bottleneck/">下一篇 · 信息瓶颈 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

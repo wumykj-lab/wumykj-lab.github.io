@@ -1,0 +1,104 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>分数匹配：在两个峰之间，为什么模型说往哪走都不对？ · 吴明月</title><meta name="description" content="训练数据只有 −1 和 1 两种干净信号，出现概率相同。观测值恰好为零。它离任何一个训练样本都不近，但理想分数模型此时的输出恰好为零。"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　11 OF 24</small><h1>分数匹配</h1><p>在两个峰之间，为什么模型说往哪走都不对？</p><div class="meta">吴明月　 ·　 生成模型　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>训练数据只有 −1 和 1 两种干净信号，出现概率相同。观测值恰好为零。它离任何一个训练样本都不近，但理想分数模型此时的输出恰好为零。</p>
+<h2 id="s0">分数是斜率，不能直接当作质量</h2>
+<p>给干净信号加方差为 σ 平方的高斯噪声。带噪分布是两个高斯的平均。分数函数是对数密度对位置的导数。两个分量的归一化常数相同，求导后可以消去。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>σ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>∂</mi><mi>x</mi></msub><mo>log</mo><msub><mi>p</mi><mi>σ</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mo>tanh</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mi>/</mi><msup><mi>σ</mi><mn>2</mn></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>x</mi></mrow><msup><mi>σ</mi><mn>2</mn></msup></mfrac></mrow><annotation encoding="application/x-tex">
+s_\sigma(x)=\partial_x\log p_\sigma(x)=\frac{\tanh(x/\sigma^2)-x}{\sigma^2}
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>固定 σ 为 0.5，从左峰扫到右峰。把解析式与对数密度的中心差分放在一起。两条曲线重合时，读者可以独立确认推导和代码采用了同一符号。</p>
+<figure><img src="experiment.svg" alt="观测位置 x与解析分数、中心差分分数的关系" /><figcaption>图 11　蓝色圆点为解析分数，橙色菱形为中心差分分数。</figcaption></figure>
+<p>零点处左右完全抵消。稍微往右挪到 0.2，分数约为 1.86，方向继续向右。这里的零点是两个峰之间的谷底。只看梯度大小，无法判断当前位置是高密度峰还是低密度谷。</p>
+<details><summary>查看 13 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">观测位置 x</th>
+<th style="text-align: right;">解析分数</th>
+<th style="text-align: right;">中心差分分数</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">-1.2</td>
+<td style="text-align: right;">0.800542</td>
+<td style="text-align: right;">0.800542</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-1</td>
+<td style="text-align: right;">0.0026828</td>
+<td style="text-align: right;">0.0026828</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-0.8</td>
+<td style="text-align: right;">-0.78673</td>
+<td style="text-align: right;">-0.78673</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-0.6</td>
+<td style="text-align: right;">-1.5347</td>
+<td style="text-align: right;">-1.5347</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">-0.4</td>
+<td style="text-align: right;">-2.08667</td>
+<td style="text-align: right;">-2.08667</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">-0.2</td>
+<td style="text-align: right;">-1.85615</td>
+<td style="text-align: right;">-1.85615</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.2</td>
+<td style="text-align: right;">1.85615</td>
+<td style="text-align: right;">1.85615</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.4</td>
+<td style="text-align: right;">2.08667</td>
+<td style="text-align: right;">2.08667</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.6</td>
+<td style="text-align: right;">1.5347</td>
+<td style="text-align: right;">1.5347</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.8</td>
+<td style="text-align: right;">0.78673</td>
+<td style="text-align: right;">0.78673</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">-0.0026828</td>
+<td style="text-align: right;">-0.0026828</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.2</td>
+<td style="text-align: right;">-0.800542</td>
+<td style="text-align: right;">-0.800542</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>把 σ 提高到 1 以上，零点处的分数导数从正变负，原来的谷底成了峰顶。噪声尺度改变了要学习的几何结构。数值差分只核对公式，不能证明神经网络能准确学到这个场。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>去噪分数匹配会用已知的加噪条件分布构造训练标签。对固定观测取条件平均，平方损失下的最优预测就得到带噪边缘分数。排查实现时，可把真实网络换成这里的解析函数，检查反向更新的符号、噪声尺度和采样方向。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/1907.05600">Generative Modeling by Estimating Gradients of the Data Distribution</a></p>
+<p>Song 与 Ermon 将多个噪声尺度的分数估计用于生成。读到低密度区域难以学习时，可以回头看这个例子：谷底恰好是需要精确判断两侧概率的地方。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>def lp(x): return log(exp(-2*(x-1)**2)+exp(-2*(x+1)**2))
+for i in range(-6,7):
+    x=i/5; h=1e-5
+    emit(x,4*(tanh(4*x)-x),(lp(x+h)-lp(x-h))/(2*h))</code></pre>
+</article></main><footer><a href="/posts/transport/">← 最优传输</a><a href="/#series">全部 24 篇</a><a href="/posts/diffusion/">下一篇 · 扩散模型 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>

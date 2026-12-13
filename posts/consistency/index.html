@@ -1,0 +1,73 @@
+<!DOCTYPE html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>一致性模型：两次预测完全一致，为什么仍可能都错？ · 吴明月</title><meta name="description" content="给一段模糊视频和一段较清晰的视频，要求模型输出同一个干净版本。只要永远输出一张灰图，一致性误差就能降到零。训练目标还欠什么信息？"><link rel="stylesheet" href="/series.css">
+<progress value="0" max="1"></progress><header><a href="/"><strong>Mingyue Wu</strong></a><a href="/#series">系列目录  ↗</a></header>
+<div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　15 OF 24</small><h1>一致性模型</h1><p>两次预测完全一致，为什么仍可能都错？</p><div class="meta">吴明月　 ·　 生成模型　 ·　 2026 年 12 月 13 日</div></div>
+<main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>给一段模糊视频和一段较清晰的视频，要求模型输出同一个干净版本。只要永远输出一张灰图，一致性误差就能降到零。训练目标还欠什么信息？</p>
+<h2 id="s0">同一条轨迹需要一个锚点</h2>
+<p>用一条可逆轨迹模拟从干净数据向噪声端移动。设干净样本为 u，轨迹为下式。真正的终点映射要沿同一条轨迹保持不变，还要在干净端返回输入本身。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>+</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>u</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo>,</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>u</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>f</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">
+x_t=(1+t)u,\qquad f(x_t,t)=u,\qquad f(x,0)=x
+</annotation></semantics></math></p>
+<h2 id="s1">最小实验</h2>
+<p>固定 u 为 1。构造一族预测器，把精确答案乘以比例 c。对比同一轨迹上 t 为 0.25 和 0.75 时的预测差平方，以及干净端的重建误差。</p>
+<figure><img src="experiment.svg" alt="输出比例 c与轨迹一致性误差、干净端误差的关系" /><figcaption>图 15　蓝色圆点为轨迹一致性误差，橙色菱形为干净端误差。</figcaption></figure>
+<p>所有比例的一致性误差都是零，只有 c 等于 1 才满足边界条件。一致性规定了哪些输入要共享答案，边界规定这个答案是什么。真实模型常把边界直接写进参数化，而不只依赖一项损失。</p>
+<details><summary>查看 7 组数据</summary><div class="scroll"><table>
+<thead>
+<tr class="header">
+<th style="text-align: right;">输出比例 c</th>
+<th style="text-align: right;">轨迹一致性误差</th>
+<th style="text-align: right;">干净端误差</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.25</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.5625</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">0.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.25</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">0.75</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0625</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">1.25</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.0625</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">1.5</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0.25</td>
+</tr>
+</tbody>
+</table></div></details>
+<h2 id="s2">结论的边界</h2>
+<p>如果只在少量离散时刻检查相邻一致，时刻之间仍可能漂移。即使每对相邻输出最多差 ε，串联 N 段的最坏误差上界也能达到 Nε。还需要跨多个噪声尺度抽查。</p>
+<h3 id="放回实际任务">放回实际任务</h3>
+<p>评估少步视频生成时，我会在固定起点上比较不同调用次数的结果，并单独记录干净端误差、跨步漂移与内容覆盖率。几种步数输出高度相似，可能只是模型在所有步数都忽略了提示词。</p>
+<h2 id="s3">论文与复现</h2>
+<p><a href="https://arxiv.org/abs/2303.01469">Consistency Models</a></p>
+<p>Consistency Models 研究沿概率流常微分方程轨迹映射到同一端点。本文用人为构造的可逆轨迹隔离边界条件，不能从这个代数例子推断真实蒸馏性能。</p>
+<p><a href="run.py">下载实验脚本</a>　·　<a href="results.csv">核对 CSV 数据</a></p>
+<p>用 Python 3.9 或更高版本运行。下列计算只依赖标准库，图表来自本文的简化模型，未复现论文的训练结果。</p>
+<pre class="bash"><code>python run.py &gt; local.csv</code></pre>
+<pre class="python"><code>for c in [0,.25,.5,.75,1,1.25,1.5]:
+    def f(t): return c*(1+t)/(1+t)
+    emit(c,(f(.25)-f(.75))**2,(f(0)-1)**2)</code></pre>
+</article></main><footer><a href="/posts/vae/">← 变分自编码器</a><a href="/#series">全部 24 篇</a><a href="/posts/causal/">下一篇 · 因果表示学习 →</a></footer><dialog><button aria-label="关闭">×</button><img alt="实验图放大查看"></dialog><script src="/series.js"></script></html>
