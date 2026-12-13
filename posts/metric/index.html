@@ -3,14 +3,14 @@
 <div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　04 OF 24</small><h1>度量学习</h1><p>换一把尺子，最近的视频就变了</p><div class="meta">吴明月　 ·　 表示学习　 ·　 2026 年 12 月 13 日</div></div>
 <main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>在厨房拿起杯子的查询里，A 是阳台拿起，B 是厨房放下。第 02 篇对比学习笔记改变了训练配对。这次把编码器彻底冻结，只允许修改检索时的距离。能把选错的候选救回来吗？</p>
 <h2 id="s0">先问特征里还有没有动作</h2>
-<p>把查询放在原点。横轴是动作差异，纵轴是背景差异。A 在 (0,2)，B 在 (1,0)。欧氏距离选 B，因为背景坐标的变化幅度更大。给横轴乘一个非负权重 w，可以单独改变动作的代价。</p>
+<p>把查询放在原点。横轴是动作差异，纵轴是背景差异。A 在 (0,2)，B 在 (1,0)。欧氏距离选 B，因为背景坐标的变化幅度更大。给动作差异的平方乘上非负权重 w。等价地，先把横坐标乘以 √w，再计算欧氏距离。直接把横坐标乘以 w 会让平方项的权重变成 w²。</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>d</mi><mi>w</mi><mn>2</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>w</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>y</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">
 d_w^2(x,y)=w(x_1-y_1)^2+(x_2-y_2)^2
 </annotation></semantics></math></p>
 <h2 id="s1">最小实验</h2>
 <p>扫过六个权重，画出到 A 和 B 的平方距离。分数越小越近。权重为零时，不同动作可能距离为零，严格说得到的是伪度量。</p>
 <figure><img src="experiment.svg" alt="动作权重 w与A 的平方距离、B 的平方距离的关系" /><figcaption>图 04　蓝色圆点为A 的平方距离，橙色菱形为B 的平方距离。</figcaption></figure>
-<p>临界点是 4。若希望 A 至少领先 1 个平方距离单位，就需要 w 至少为 5。这正好解释了三元组损失里的间隔：让正确候选排在前面，还要留出抵御小扰动的余量。</p>
+<p>A 的平方距离恒为 4，B 的为 w。因此 w = 4 时打平，只有 w > 4 时 A 才严格领先。若希望 A 至少领先 1 个平方距离单位，就需要 w 至少为 5。这正好解释了三元组损失里的间隔：让正确候选排在前面，还要留出抵御小扰动的余量。</p>
 <details><summary>查看 6 组数据</summary><div class="scroll"><table>
 <thead>
 <tr class="header">

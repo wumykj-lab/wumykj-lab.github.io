@@ -181,7 +181,7 @@ d_{S^1}(\alpha ,\beta )=\min_{k\in\mathbb Z}|\alpha -\beta +2\pi k|.
 <h2 id="s3"><small>03 /</small>大语言模型里，究竟哪个空间是低维的？</h2>
 <p>谈论大模型的“低维结构”时，我习惯先问一句：图里的一个点代表什么？</p>
 <h3 id="一个点代表一段文本的隐藏表示">3.1 一个点代表一段文本的隐藏表示</h3>
-<p>取一批文本，用同一个 Transformer 的第 $$ 层抽取向量。每层得到一片点云。即使每层向量的宽度相同，点云的局部几何也可能很不一样。</p>
+<p>取一批文本，用同一个 Transformer 的第 ℓ 层抽取向量。每层得到一片点云。即使每层向量的宽度相同，点云的局部几何也可能很不一样。</p>
 <p>一种估计局部维数的方法来自小球体积。若采样密度在局部近似恒定、邻域足够小且噪声可忽略，半径 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 内的邻居数近似满足</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>x</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><msub><mi>C</mi><mi>x</mi></msub><msup><mi>r</mi><mi>d</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>d</mi><mo>≈</mo><mfrac><mrow><mo>log</mo><msub><mi>N</mi><mi>x</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mo>log</mo><msub><mi>N</mi><mi>x</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>r</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><mrow><mo>log</mo><mn>2</mn></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
 N_x(r)\approx C_x r^d,\qquad

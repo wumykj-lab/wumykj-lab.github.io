@@ -3,12 +3,12 @@
 <div class="hero"><small>THE GEOMETRY OF INTELLIGENCE　/　09 OF 24</small><h1>能量模型</h1><p>知道哪张图更好，为什么还生成不出来？</p><div class="meta">吴明月　 ·　 生成模型　 ·　 2026 年 12 月 13 日</div></div>
 <main><nav><a href="#s0"><b>01</b>核心原理</a><a href="#s1"><b>02</b>最小实验</a><a href="#s2"><b>03</b>适用边界</a><a href="#s3"><b>04</b>论文与复现</a></nav><article><p>给两张候选图打分，和从一张噪声图出发找到好图，是两种能力。为了把它们拆开，想象一条山路。左右各有一个低谷，评分器知道两个谷底都好，采样器却待在左边不动。</p>
 <h2 id="s0">局部排序遇到全局障碍</h2>
-<p>离散状态只有左谷、山顶、右谷。两个谷底能量为零，山顶为 H。温度取 1，目标概率与负能量的指数成正比。若采样器每步只能提出一次从左谷上山的提议，Metropolis 接受率就是能垒的指数衰减。</p>
+<p>离散状态只有左谷、山顶、右谷。两个谷底能量为零，山顶为 H。温度取 1，目标概率与负能量的指数成正比。在谷底时，以一半概率提议上山，另一半提议原地不动。在山顶时，等概率提议去左谷或右谷。这样相邻状态间的提议对称。给定已提议从左谷上山，Metropolis 接受率为 exp(−H)。图中只数上山提议，跳过原地提议，接受检验每次使用独立随机数。</p>
 <p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>E</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mi>/</mi><mi>Z</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mtext mathvariant="normal">上山</mtext><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>H</mi></mrow></msup></mrow><annotation encoding="application/x-tex">
 p(x)=e^{-E(x)}/Z,\qquad P(\text{上山})=e^{-H}
 </annotation></semantics></math></p>
 <h2 id="s1">最小实验</h2>
-<p>比较两个量：目标分布给右谷的概率，以及从左谷开始前 20 次提议至少成功上山一次的概率。第二项只是到达右谷概率的上界。</p>
+<p>比较两个量：目标分布给右谷的概率，以及从左谷开始前 20 次提议至少成功上山一次的概率。一次拒绝的概率是 1 − exp(−H)，连续 20 次都拒绝要把它取 20 次方。取补集得到 1 − (1 − exp(−H))²⁰。若到右谷必须先上山，这只是相同提议预算下抵达右谷概率的上界。</p>
 <figure><img src="experiment.svg" alt="能垒 H与右谷目标概率（%）、20 次内上山概率（%）的关系" /><figcaption>图 09　蓝色圆点为右谷目标概率（%），橙色菱形为20 次内上山概率（%）。</figcaption></figure>
 <p>能垒高到 8 时，右谷仍应占约一半的概率，20 次内离开左谷的机会却不到 1%。只要还站在左边，继续给谷底打更低的分并不能帮助越过山顶。</p>
 <details><summary>查看 6 组数据</summary><div class="scroll"><table>
@@ -53,7 +53,7 @@ p(x)=e^{-E(x)}/Z,\qquad P(\text{上山})=e^{-H}
 </tbody>
 </table></div></details>
 <h2 id="s2">结论的边界</h2>
-<p>若提议机制允许直接从左谷跳到右谷，两个端点能量相同，接受率为 1。能垒问题取决于目标和提议机制的组合。本文的离散链不等同于高维 Langevin 动力学。</p>
+<p>若提议机制允许直接从左谷跳到右谷，且来回提议对称，那么由于两个端点能量相同，接受率为 1。能垒问题取决于目标和提议机制的组合。本文的离散链不等同于高维 Langevin 动力学。</p>
 <h3 id="放回实际任务">放回实际任务</h3>
 <p>评估图像能量函数时，我会先用固定候选池做排序，再从多个起点运行相同预算的采样。若排序可靠、最终类别高度依赖起点，优先检查混合。若正确类别根本没进候选池，重排序无法补回它。</p>
 <h2 id="s3">论文与复现</h2>
