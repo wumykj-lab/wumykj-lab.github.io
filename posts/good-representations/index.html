@@ -69,6 +69,14 @@ article .dimension-table th:last-child{width:30%}
 article .dimension-table :is(th,td){white-space:nowrap;padding:11px 6px}
 article .dimension-table .dimension-choice td:first-child{color:var(--blue)}
 @media(max-width:420px){article .dimension-table{font-size:13px}article .dimension-table :is(th,td){padding:10px 2px}}
+</style><style>
+#readings,#history{scroll-margin-top:24px}
+#readings{margin-top:50px;border-top:2px solid var(--sea)}
+#readings h2{margin-top:24px}
+.reading{border-top:1px solid var(--rule);padding:22px 0}
+.reading h3{font-size:19px;line-height:1.55;margin:4px 0 10px}
+.reading p{margin:8px 0;font-size:16px;line-height:1.85}
+.reading a{display:inline-block;margin-top:6px;font-size:14px;line-height:1.65;overflow-wrap:anywhere}
 </style></head><body id="top">
 <header><a class="brand" href="/" aria-label="吴明月首页"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.45"><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(0 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(20 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(40 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(80 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(100 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(120 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(140 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(160 20 20)"/></svg><span>Research Notes</span></a>
 <nav aria-label="主导航"><a href="/">首页</a><a href="/series/">系列</a><a aria-current="page" href="/topics/">研究专栏</a><a class="research-link" href="/research/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>深度研究</a><a href="/about/">关于</a></nav>
@@ -95,12 +103,11 @@ article .dimension-table .dimension-choice td:first-child{color:var(--blue)}
 <p>例如，杯子在连续三帧里的横坐标是 [1, 2, 3]。把视频倒放，坐标变成 [3, 2, 1]。如果表示只存平均位置，两段视频都是 2。任何只拿到这个数的解码器，都无法分辨这两段视频的运动方向。</p>
 <p><b>读出来有多难？</b>假设现在保留首尾坐标，做一次减法就能得到净位移。但如果想判断“杯子有没有离开过起点”，首尾就不够了。[1, 1, 1] 和 [1, 2, 1] 的净位移都是零。换成“离起点最远有多远”这个特征，只用一个数和一次阈值判断就能分开。</p>
 <aside>做表示评测时，我会专门收集<strong>答案不同、表示却相同</strong>的样本对。找到一对，就知道这个表示在哪个任务上丢了信息。</aside>
-<h2><small>02</small>从人工特征到大模型，标准怎么变了？</h2>
-<p><b>传统机器学习关心怎样把已知任务做简单。</b>判断跑步方向，可以先追踪人体中心，再算水平位移。在固定机位、没有折返的条件下，一个带符号的数就能回答问题。机位也在移动时，工程师还得补偿镜头运动。</p>
-<p><b>深度学习把特征设计的一部分交给训练。</b>用动作标签训练视频网络，模型可以自己组合局部姿态和时间变化。也可能学到“看见泳池就猜游泳”。保持动作不变，把同一个人放进陌生背景，才有机会发现这条捷径。<a href="https://arxiv.org/abs/1206.5538">Bengio 等人的综述</a>讨论了表示如何暴露或隐藏这些变化因素。</p>
-<p><b>自监督学习把复用能力放到前面。</b>预训练时还不知道下游要找人还是找动作。若把正放与倒放强制映射到相同表示，动作类别可能保住了，方向却丢了。<a href="https://arxiv.org/abs/2005.10243">对比学习中的视图选择</a>因此也是对未来任务的假设。</p>
-<p><b>大模型还要根据上下文切换任务。</b>把相同材料交给模型，分别要求“按人物归档”和“按动作归档”。再换掉人名、打乱顺序，检查它能否遵循新规则。<a href="https://arxiv.org/abs/2005.14165">GPT-3 的少样本研究</a>展示了语言模型如何从上下文示例适应任务。这里的视频归档是一个类比测试，测到的是整个系统的行为，不能单凭答对就断言某一层表示更好。</p>
-<p>这些方法今天仍会同时出现在一个系统里。变化最大的是验收范围，从一个确定的任务，扩展到一组任务，再扩展到训练时还没写下来的任务。</p>
+<h2 id="history"><small>02</small>从人工特征到大模型，标准怎么变了？</h2>
+<p>判断跑步方向，固定机位下可以手工计算水平位移。换成移动机位，同一个人明明在向前跑，却可能一直停在画面中央。设计特征时，得先说明它在哪些条件下有效。</p>
+<p>训练深度网络后，也得检查它借用了什么线索。把游泳的人从泳池换到海里，能检验模型是否依赖背景。到了自监督预训练，还要追问哪些变化可以忽略。把视频正放和倒放当成同一个样本来学，可能保住了“跑步”，却丢了方向。</p>
+<p>大模型又多了一项考验。给它同一批视频，先要求按人物归档，再要求按动作归档。它能按指令换规则吗？这测的是整个系统的适应能力，单凭答对还不能判断哪一层表示更好。</p>
+<p class="note"><a href="#readings">附录 · 从 Fisher 到 I-JEPA，九篇论文如何改变评价标准 ↓</a></p>
 <h2><small>03</small>先选数据结构，再选向量长度</h2>
 <p>如果要做视频检索，我会先试一个全局向量。如果要定位松手的那一帧，我会保留时间顺序。如果要让机器人抓杯子，我还需要知道杯把和夹爪的相对位置。</p>
 <p>三种设计都可以只存 4,096 个数。区别在于下一步计算能直接访问什么。</p>
@@ -133,7 +140,16 @@ article .dimension-table .dimension-choice td:first-child{color:var(--blue)}
 <p><b>再换组合。</b>训练时让小林跑步、小周游泳，另外加入其他人做两种运动的样本。测试时交换小林和小周的动作，另拍新背景。分别测换动作、换背景、两者都换，并保留原组合对照，才能判断模型依赖的是人、动作还是场景。</p>
 <p><b>最后换预算。</b>用真实索引在固定并发下重复测试，记录尾部延迟、存储和两项检索命中率。如果只省了向量空间，服务延迟却没变，就把收益如实记在存储账上。</p>
 <p>回到开头。剪人物传记和做动作分析，可以共用一套视频表示，前提是两种信息都保留了，而且各自能用得起。<strong>挑表示之前，先写下两组例子：哪些变化不该改变答案，哪些变化必须改变答案。</strong>这两组例子，就是第一版评测集。</p>
-<div class="end note">继续阅读　<a href="/posts/manifold/">流形学习</a>　·　<a href="/posts/contrast/">对比学习</a>　·　<a href="/posts/data-value/">数据质量与收益</a><br><a href="/series/#part1">返回系列目录</a>　·　<a href="/">博客首页</a></div>
+<section id="readings" aria-labelledby="reading-title"><h2 id="reading-title">附录　好表示的九个问题</h2><p>如果只读两篇，建议把 2020 年的两篇对比学习论文放在一起。第一篇问谁应该靠近，第二篇问靠近以后，整个空间变成了什么样。这个顺序也适用于排查检索错误。</p><p class="note">按发表年份排列。每篇先介绍论文的贡献，再用本文的例子说明怎样检验。点击英文标题可读原文。</p><div class="reading"><div class="note"><b>1936</b>　Fisher</div><h3>投影到一维，应该保留什么？</h3><p>Fisher 研究如何把花萼、花瓣的多项测量合成一个分数。对两个类别，好的投影方向能让两类均值之间的距离相对于类内波动更大。</p><p>回看第四节的亮度和方向。若背景亮度变化很大却与类别无关，沿亮度投影就会留下大量波动，丢掉分类依据。</p><a lang="en" href="https://doi.org/10.1111/j.1469-1809.1936.tb02137.x">The Use of Multiple Measurements in Taxonomic Problems ↗</a></div>
+<div class="reading"><div class="note"><b>1999</b>　Tishby、Pereira 与 Bialek</div><h3>压缩时，谁决定哪些信息应该留下？</h3><p>信息瓶颈把“相关”定义成输入对另一个变量提供的信息。给定预测目标，才有依据权衡压缩输入与保留预测信息。</p><p>同一段跑步视频，预测人物身份和预测运动方向对应两个不同目标。还没说清目标，就很难判断压缩删掉的是噪声还是证据。</p><a lang="en" href="https://arxiv.org/abs/physics/0004057">The Information Bottleneck Method ↗</a></div>
+<div class="reading"><div class="note"><b>2013</b>　Bengio、Courville 与 Vincent</div><h3>为什么信息还在，模型却读不出来？</h3><p>这篇综述讨论了数据背后的变化因素如何在表示中纠缠或显现。学习表示的一项价值，是让下游模型更容易提取所需的因素。</p><p>固定编码器，比较线性和非线性读出。两者的差距能提示提取难度，却不能单独证明人物和动作已经解耦。</p><a lang="en" href="https://arxiv.org/abs/1206.5538">Representation Learning: A Review and New Perspectives ↗</a></div>
+<div class="reading"><div class="note"><b>2020</b>　Tian 等</div><h3>哪些样本应该被拉近？</h3><p>作者提出，在保留任务所需信息的前提下，尽量减少两个视图之间多余的共享信息。这个前提决定了增强策略能用在哪里。</p><p>试着把时间反转列为增强操作。只要有一个目标要求区分“拿起”和“放下”，就必须检查反转会不会改变标签。</p><a lang="en" href="https://arxiv.org/abs/2005.10243">What Makes for Good Views for Contrastive Learning? ↗</a></div>
+<div class="reading"><div class="note"><b>2020</b>　Wang 与 Isola</div><h3>正样本靠拢，还要看什么？</h3><p>在归一化特征所在的单位球面上，对齐性描述正样本有多近，均匀性描述整体分布有多分散。两者分别观察局部配对和整体几何。</p><p>把它和上一篇连起来读。即便空间分布均匀，若正样本按人物配对，动作检索仍可能很差。几何指标无法替你选择任务。</p><a lang="en" href="https://arxiv.org/abs/2005.10242">Understanding Contrastive Representation Learning through Alignment and Uniformity on the Hypersphere ↗</a></div>
+<div class="reading"><div class="note"><b>2020</b>　Brown 等</div><h3>参数不动，任务能变吗？</h3><p>GPT-3 的实验把少量示例放进上下文，在推理时不更新参数，观察模型如何适应不同语言任务。</p><p>可以借用这种实验结构，固定输入材料，改变示例规定的归档规则。原论文研究的是语言任务，本文的视频归档是迁移过来的测试设想。</p><a lang="en" href="https://arxiv.org/abs/2005.14165">Language Models are Few-Shot Learners ↗</a></div>
+<div class="reading"><div class="note"><b>2021</b>　Radford 等</div><h3>能用语言临时定义类别吗？</h3><p>CLIP 在图文配对上学习匹配关系。测试时可以把候选类别写成文字描述，再比较图像与各段文字的相似度。</p><p>“有人在跑步”和“有人从左向右跑”只差一个方向条件。前一句匹配成功，不能推出模型也能回答后一句，尤其当方向依赖连续帧时。</p><a lang="en" href="https://arxiv.org/abs/2103.00020">Learning Transferable Visual Models From Natural Language Supervision ↗</a></div>
+<div class="reading"><div class="note"><b>2022</b>　Kusupati 等</div><h3>一个向量能适配几档预算吗？</h3><p>训练时同时监督多个长度的向量前缀，使短前缀也能独立完成任务。短向量的可用性来自专门的训练约束。</p><p>比较第四节的维度时，应把普通向量截断、学习投影和多前缀训练分开。三条曲线回答不同的问题。</p><a lang="en" href="https://arxiv.org/abs/2205.13147">Matryoshka Representation Learning ↗</a></div>
+<div class="reading"><div class="note"><b>2023</b>　Assran 等</div><h3>预测什么，决定了模型练习什么</h3><p>I-JEPA 用图像中可见区域的表示预测目标区域的潜在表示。目标区域的尺度和上下文的选取都会影响学习结果。</p><p>如果研究问题换成“松手后杯子归谁”，还需要额外检验时间顺序和持有状态。图像区域预测本身没有验证视频中的状态转移。</p><a lang="en" href="https://arxiv.org/abs/2301.08243">Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture ↗</a></div>
+<p class="note"><a href="#history">↑ 回到正文第二节</a>　·　<a href="#readings">附录开头</a></p></section><div class="end note">继续阅读　<a href="/posts/manifold/">流形学习</a>　·　<a href="/posts/contrast/">对比学习</a>　·　<a href="/posts/data-value/">数据质量与收益</a><br><a href="/series/#part1">返回系列目录</a>　·　<a href="/">博客首页</a></div>
 </article>
 <script>
 function rankVideo(byPerson){
