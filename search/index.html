@@ -64,7 +64,7 @@ keywords.push('ppt benchmark 模型评测 powerpoint 付费')
 keywords.push('val loss 视频生成 benchmark 预训练 后训练 模型评测 diffusion 付费 checkpoint VBench')
 keywords.push('val loss flow matching 积分 视频生成 模型评测 生成模型')
 keywords.push('motion ranking loss wan vae 视频生成 后训练 模型评测')
-keywords.push('广度 难度 深度 数据饱和 视频生成 模型评测 训练 data scaling law 边际收益')
+keywords.push('广度 难度 深度 数据质量 数据完整性 标签有效性 task 任务有效性 模型可学习性 数据饱和 视频生成 模型评测 训练 data scaling law 边际收益')
 entries.forEach((e,i)=>{keywords[i]+=' '+e.closest('details').querySelector('summary strong').textContent;if(e.classList.contains('paid-entry'))keywords[i]+=' 付费 深度研究 research plus'})
 function search(){
  const term=$('#query').value.toLowerCase().trim().split(/\s+/)

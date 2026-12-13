@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>下一批数据该补什么，什么时候该停？ | 吴明月 · Mingyue Wu</title><meta name="description" content="以视频生成中的递杯动作为例，拆解数据的广度、难度和深度，用等算力对照与置信区间判断是否值得继续采集。"><link rel="canonical" href="https://wumykj-lab.github.io/posts/data-value/"><meta property="og:title" content="下一批数据该补什么，什么时候该停？ | 吴明月 · Mingyue Wu"><meta property="og:description" content="以视频生成中的递杯动作为例，拆解数据的广度、难度和深度，用等算力对照与置信区间判断是否值得继续采集。"><meta property="og:url" content="https://wumykj-lab.github.io/posts/data-value/"><meta property="og:type" content="article"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "url": "https://wumykj-lab.github.io/posts/data-value/", "name": "下一批数据该补什么，什么时候该停？ | 吴明月 · Mingyue Wu", "description": "以视频生成中的递杯动作为例，拆解数据的广度、难度和深度，用等算力对照与置信区间判断是否值得继续采集。", "headline":"下一批数据该补什么，什么时候该停？","datePublished":"2026-12-13","inLanguage": "zh-CN", "author": {"@type": "Person", "@id": "https://wumykj-lab.github.io/about/#author", "url": "https://wumykj-lab.github.io/about/", "name": "吴明月", "alternateName": "Mingyue Wu", "sameAs": ["https://github.com/wumykj-lab"]}}</script>
+<title>下一批数据该补什么，什么时候该停？ | 吴明月 · Mingyue Wu</title><meta name="description" content="以视频生成中的递杯动作为例，从广度、难度、深度和数据质量四个维度，检查片段完整性、标签有效性、任务有效性与模型可学习性，判断何时停止采集。"><link rel="canonical" href="https://wumykj-lab.github.io/posts/data-value/"><meta property="og:title" content="下一批数据该补什么，什么时候该停？ | 吴明月 · Mingyue Wu"><meta property="og:description" content="以视频生成中的递杯动作为例，从广度、难度、深度和数据质量四个维度，检查片段完整性、标签有效性、任务有效性与模型可学习性，判断何时停止采集。"><meta property="og:url" content="https://wumykj-lab.github.io/posts/data-value/"><meta property="og:type" content="article"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "url": "https://wumykj-lab.github.io/posts/data-value/", "name": "下一批数据该补什么，什么时候该停？ | 吴明月 · Mingyue Wu", "description": "以视频生成中的递杯动作为例，从广度、难度、深度和数据质量四个维度，检查片段完整性、标签有效性、任务有效性与模型可学习性，判断何时停止采集。", "headline":"下一批数据该补什么，什么时候该停？","datePublished":"2026-12-13","inLanguage": "zh-CN", "author": {"@type": "Person", "@id": "https://wumykj-lab.github.io/about/#author", "url": "https://wumykj-lab.github.io/about/", "name": "吴明月", "alternateName": "Mingyue Wu", "sameAs": ["https://github.com/wumykj-lab"]}}</script>
 
 <script>try{document.documentElement.classList.toggle('night',localStorage.getItem('mw-mode')==='night')}catch{}</script>
 <style>
@@ -45,7 +45,7 @@ nav a{white-space:nowrap}.research-link{display:inline-flex;align-items:center;g
 </style><style>
 main article{max-width:700px;margin:auto;font-size:17px;line-height:1.98;letter-spacing:0}
 article p{margin:1em 0}article h1{font-size:clamp(30px,4vw,42px);line-height:1.32;margin:18px 0;letter-spacing:-.03em}article h2{margin:2em 0 .65em;font-size:24px;line-height:1.5}article b,article a{color:var(--blue)}article aside{padding:14px 20px;border-left:3px solid var(--sea);background:var(--soft)}article figure{margin:24px 0;padding:18px 12px;border:1px solid var(--rule);border-radius:12px}article figcaption,.by{color:var(--muted);font-size:14px;line-height:1.7}.plot{margin:30px 15px 28px 52px;position:relative;border-left:1px solid var(--rule);background:linear-gradient(to right,transparent 49.8%,var(--rust) 49.8% 50.2%,transparent 50.2%)}.plot div{height:56px;display:flex;align-items:center;font-size:14px}.plot i{position:absolute;left:-46px;font-style:normal}.plot em{position:absolute;left:50%;transform:translateX(-50%);top:-25px;color:var(--rust);font:13px system-ui;white-space:nowrap}.plot span{height:3px;position:relative;background:currentColor}.plot span:after{content:'';position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:10px;height:10px;background:currentColor;border-radius:50%}.plot small{position:absolute;right:0;bottom:-22px}article{overflow-wrap:anywhere}article hr{border:0;border-top:1px solid var(--rule);margin:32px 0}
-</style></head><body id="top">
+</style><style>article h3{font-size:18px;line-height:1.6;margin:1.7em 0 .6em;color:var(--sea)}.audit div{display:grid;grid-template-columns:5em 1fr 2em;gap:10px;align-items:center;font-size:14px;margin:12px 0}.audit span{background:var(--soft)}.audit i{display:block;background:var(--sea);height:10px}.audit div:last-of-type i{background:var(--rust)}</style></head><body id="top">
 <header><a class="brand" href="/" aria-label="吴明月首页"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.45"><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(0 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(20 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(40 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(80 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(100 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(120 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(140 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(160 20 20)"/></svg><span>Research Notes</span></a>
 <nav aria-label="主导航"><a href="/">首页</a><a href="/series/">系列</a><a aria-current="page" href="/topics/">研究专栏</a><a class="research-link" href="/research/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>深度研究</a><a href="/about/">关于</a></nav>
 <div class="tools"><a href="/search/" aria-label="搜索文章" title="搜索文章 (/)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></a><button id="theme" aria-label="切换深浅色"></button></div></header>
@@ -53,21 +53,42 @@ article p{margin:1em 0}article h1{font-size:clamp(30px,4vw,42px);line-height:1.3
 <article><div class="by"><a href="/">← 博客首页</a>　/　<a href="/series/#book3">视频生成模型训练 · 03</a></div>
 <h1>下一批数据该补什么，什么时候该停？</h1>
 <div class="by">吴明月　·　2026 年 12 月 13 日　·　数据设计</div>
-<p>提示词只有一句。小林把水杯递给小周，松开手，转身离开。</p>
+<p>提示词只有一句。穿红衣的小林把水杯递给穿蓝衣的小周，松开手，转身离开。</p>
 <p>生成的视频里，两只手都碰到了杯子。下一秒，小林转身，杯子也跟着走了。</p>
 <p>如果你负责下一轮训练，会再买十万条双人互动视频吗？</p>
 <p>我会先抽一批已有的“递杯”片段，停在最后一帧。<strong>有多少条拍到了递出者松手，接收者独自拿稳杯子？</strong>如果大多数视频在双手接触时就结束了，再买十万条同样剪法的视频，最关键的半秒依然缺席。</p>
 <h2>先把失败写成一句能打分的话</h2>
-<p>这次只测一件事。交接结束后，原来的杯子是否由接收者独自持有，直到镜头结束？没递出去、杯子复制、突然切镜看不清结果，都记为未通过。这样，模型让两个人拿着杯子站着不动，也拿不到分。</p>
+<p>这次只测交接。画面是否连续呈现指定的递出者持杯、双方接触、递出者松手，最后由指定的接收者独自持有原来的杯子直到镜头结束？没递出去、杯子复制、突然切镜看不清结果，都记为未通过。这样，模型让两个人拿着杯子站着不动，也拿不到分。</p>
 <p>有了这条判据，才知道该怎么查数据。</p>
 <p><b>广度看缺了哪些情况。</b>把现有片段按站位、视角和遮挡分组。假如训练集中大多是左右并排，失败却集中在面对面交接，就补面对面的片段。先看真实请求中常见的组合，不必填满所有格子。</p>
 <p><b>难度看模型在哪一步开始出错。</b>固定人物、杯子和机位，依次测试无遮挡、手指短暂遮挡、杯子完全被挡住再出现。如果前两档之间成功率骤降，就优先验证短暂遮挡的训练价值。直接去捞最高 Loss 的视频，可能捞到的只是抖动和跳切。</p>
 <p><b>深度看一条样本能教到哪一步。</b>对同一段原片，截到两手接触，能看到“递”；再保留松手与持稳，才能看清“交给了谁”。如果原片还在，先改采样窗口，比重新采购便宜。</p>
-<aside>最省钱的第一步，是查清楚缺失发生在原片、切片，还是标注。原片没有才需要补拍，切片截断就重切，描述把两个人写反就重标。</aside>
+<h2>第四个维度，数据质量怎么验？</h2>
+<p>一段视频拍全了交接，标签写着“两个人站在厨房里”。这句话完全正确，但如果要训练模型听懂“谁把杯子给了谁”，它漏掉了最有用的信息。</p>
+<p>所以我会把质量拆成四道检查。前三道可以在训练前抽查，最后一道必须带着具体模型做实验。</p>
+<h3>01　完整性｜证据还在吗？</h3>
+<p>沿着原片、训练切片、实际送入模型的采样帧，逐层找三个时刻：递出者独持、双方接触、接收者独持。看不清就标“不可判定”，不要靠字幕补全动作。</p>
+<figure class="audit"><strong>同一批 100 次交接，证据丢在哪一步？</strong>
+<div>原片可见 <span><i style="width:96%"></i></span>96</div>
+<div>切片保留 <span><i style="width:72%"></i></span>72</div>
+<div>抽帧保留 <span><i style="width:54%"></i></span>54</div>
+<figcaption>模拟抽查。每行都以最初的 100 次交接为分母，追踪同一组事件。切片损失 24 次，抽帧又损失 18 次。</figcaption></figure>
+<p>原片里有 96 次完整交接，模型最终只看到了 54 次。先试着找回中间丢掉的 42 次。重切能救回结尾，接触瞬间被跳过则要改抽帧位置。</p>
+<h3>02　标签有效性｜写对了吗，写全了吗？</h3>
+<p>让评审先静音看训练片段，独立记录递出者、接收者、物体和最终持有人。再让另一位评审只读标签，回答同样的问题，允许回答“没写”。</p>
+<p><b>事实准确率</b> = 有画面支持的回答数 ÷ 标签给出明确回答的数量。<br><b>关键信息覆盖率</b> = 正确回答的必答项数 ÷ 画面可判定的必答项数。</p>
+<p>假设四项都看得清，标签只写“画面里有一只杯子”，能确认物体，不能确认传递关系。若只答出物体这一项，准确率是 1/1，覆盖率只有 1/4。一项都没答时，准确率记为“不适用”。对画面无法核实的断言单独复核。</p>
+<h3>03　任务有效性｜走捷径能不能过关？</h3>
+<p>如果训练集中总是左边的人递给右边的人，模型有可能只学会了方向。把同一场景做成一对请求，固定红衣人在左、蓝衣人在右，只交换递杯方向。两条都通过才算这一对成功。</p>
+<p>再用三个故意做错的样例检查评分规则：方向相反、双方始终握杯、接收者手中凭空多出一只杯子。<b>误放率</b>是被判通过的反例数除以反例总数。如果错误视频也能拿高分，先修评分规则。若评测能区分方向，训练集却只有单向样本，再补反向数据。</p>
+<h3>04　模型可学习性｜当前模型能用上这些信息吗？</h3>
+<p>从审核合格的片段中挑一小组，先让模型反复学习。固定生成条件，检查它在见过的场景中能否按指令改变方向。若连这一关也过不了，先核对视频与文本配对、时序压缩后动作是否可辨，以及训练参数是否真的更新。</p>
+<p>再换一批从未参与训练的人物和场景，比较等算力下的双向通过率。<strong>训练场景进步、独立场景不变，只能确认模型学会了这些例子。</strong>此时先查重复片段和场景偏差，别把训练损失下降当成采购依据。</p>
+<aside>我会按来源和动作分组保留这几项结果，不合成一个总分。清晰度再高，也补不回缺失的松手动作。每一项都要能指向一个具体改动。</aside>
 <h2>用同一笔算力，验证一个猜想</h2>
 <p>假设抽查发现，原片完整，训练窗口却经常截断。可以只做两组实验。</p>
 <p><b>A 组沿用旧切法。</b>从原片中随机抽固定长度的窗口。<br><b>B 组改变窗口位置。</b>用同样多的帧，让窗口尽量覆盖接触、松手和持稳。</p>
-<p>两组使用同一批原片、同一套标注规则、同一个起始模型和相同训练预算。其余数据配比保持不变。先按原视频划分训练集和测试集，避免相邻片段分到两边。</p>
+<p>两组使用同一批原片、同一套按切片可见内容标注的规则、同一个起始模型和相同训练预算。其余数据配比保持不变。先按原视频划分训练集和测试集，避免相邻片段分到两边。</p>
 <p>评测时，两组使用相同的提示词和随机种子，隐藏组别，逐对检查。假设有 200 对结果，B 单独通过 26 对，A 单独通过 14 对，其余 160 对结果相同。</p>
 <aside>交接成功率的净提升为 <strong>（26 − 14）÷ 200 = 6 个百分点</strong>。两组都成功或都失败的样本，对这次差值的贡献为零。</aside>
 <p>这是演算示例。即便真实实验也得到这个结果，它支持的结论仍然很窄：在这批原片和训练预算下，调整窗口可能有用。要决定是否采购新视频，还要把新增素材与继续采样已有素材单独比较。</p>
@@ -86,6 +107,12 @@ article p{margin:1em 0}article h1{font-size:clamp(30px,4vw,42px);line-height:1.3
 <h2>最后，写清楚停的是哪一批数据</h2>
 <p>如果连续几批同来源、同切法的视频都低于门槛，我会暂停这个来源。换成长镜头、换成遮挡场景，或换了模型，原来的判断就需要复验。</p>
 <p>回到那只杯子。最值得先做的实验，可能只需要把训练窗口向后挪半秒。<strong>先找到模型没学会的那一步，再决定要不要买下一批数据。</strong></p>
+<h2>研究依据与适用范围</h2>
+<p>下面是 2026 年的四项研究。上面的递杯测试、抽查数字和采购门槛是本文的设计，论文没有报告这些结果。</p>
+<p><a href="https://arxiv.org/abs/2607.18789">Moving Alphabet</a> 在可控的合成视频上改变内容、时长和标注。高质量微调只能部分挽回错误预训练标注带来的损失。这提醒我把标签抽查提前，具体损失幅度仍要在真实视频上复测。</p>
+<p><a href="https://arxiv.org/abs/2609.09973">Putting Captions to the Test</a> 用选择题检验视频描述的信息保真度，把事实正确和关键信息覆盖分开。递杯案例把这个思路简化成了四个角色与状态问题。</p>
+<p><a href="https://arxiv.org/abs/2605.00873">BRITE</a> 结合人工复核与细粒度问答，发现其非常规场景中，物体与动作的对应关系比静态物体组合更难。方向互换测试借用了这种拆分思路。</p>
+<p><a href="https://arxiv.org/abs/2601.08828">Motion Attribution for Video Generation</a> 用运动加权的损失掩码估计训练片段对动态表现的影响。预算充足时，可以先用它筛选候选片段，再做等算力对照，确认筛选是否改善交接成功率。</p>
 <hr><div class="by">延伸阅读　<a href="https://arxiv.org/abs/2305.16264">Scaling Data-Constrained Language Models</a> 讨论了语言模型重复使用训练数据的收益。视频切片会改变实际看到的内容，重复轮数不能直接照搬。<br><br><a href="/topics/video/">视频生成专栏 →</a>　<a href="/topics/evaluation/">模型评测专栏 →</a>　<a href="/">返回首页 ↑</a></div></article></main><footer><a href="/">© 2026 Mingyue Wu</a><a href="https://github.com/wumykj-lab">GitHub ↗</a><button id="up">回到顶部 ↑</button></footer>
 <script>
 const $=s=>document.querySelector(s),c=$('canvas'),root=document.documentElement
