@@ -1,0 +1,160 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>什么是好的特征表示？ | 吴明月 · Mingyue Wu</title><meta name="description" content="同一段视频，找同一个人和找同一个动作，最近邻为什么会交换？从传统机器学习到大模型，用可复算的例子判断表示的充分性、结构和维度。"><link rel="canonical" href="https://wumykj-lab.github.io/posts/good-representations/"><meta property="og:title" content="什么是好的特征表示？ | 吴明月 · Mingyue Wu"><meta property="og:description" content="同一段视频，找同一个人和找同一个动作，最近邻为什么会交换？从传统机器学习到大模型，用可复算的例子判断表示的充分性、结构和维度。"><meta property="og:url" content="https://wumykj-lab.github.io/posts/good-representations/"><meta property="og:type" content="article"><script type="application/ld+json">{"@context": "https://schema.org", "@type": "BlogPosting", "url": "https://wumykj-lab.github.io/posts/good-representations/", "name": "什么是好的特征表示？ | 吴明月 · Mingyue Wu", "description": "同一段视频，找同一个人和找同一个动作，最近邻为什么会交换？从传统机器学习到大模型，用可复算的例子判断表示的充分性、结构和维度。", "headline":"什么是好的特征表示？","datePublished":"2026-12-13","inLanguage": "zh-CN", "author": {"@type": "Person", "@id": "https://wumykj-lab.github.io/about/#author", "url": "https://wumykj-lab.github.io/about/", "name": "吴明月", "alternateName": "Mingyue Wu", "sameAs": ["https://github.com/wumykj-lab"]}}</script>
+
+<script>try{document.documentElement.classList.toggle('night',localStorage.getItem('mw-mode')==='night')}catch{}</script>
+<style>
+*{box-sizing:border-box}html{--bg:#fcfcf9;--ink:#162336;--muted:#526175;--rule:#dce1e6;--blue:#2354b8;--soft:#eff4fc;--rust:#a04d2b;--sea:#087465}
+html.night{color-scheme:dark;--bg:#101721;--ink:#ecf1f9;--muted:#afbdd0;--rule:#304054;--blue:#91b5ff;--soft:#182842;--rust:#ffb892;--sea:#68d4bc}
+body{max-width:966px;width:89%;margin:auto;background:var(--bg);color:var(--ink);font:16px/1.75 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+a,button{color:inherit;cursor:pointer;text-decoration:none}button,input{font:inherit;background:none;border:0;color:inherit;padding:0}
+a:hover,button:hover,nav [aria-current]{color:var(--blue)}:focus-visible{outline:2px solid var(--blue);outline-offset:4px}
+header,nav,.brand,.line,footer,.by,.links,.tools{display:flex;align-items:center}header,.line,footer{justify-content:space-between}
+header{height:76px;border-bottom:1px solid var(--rule)}.brand{gap:10px;font:600 21px Georgia,serif;letter-spacing:-.7px}.brand svg{width:34px;color:var(--blue)}
+nav{font-size:14px;gap:28px;margin-left:auto}nav a{padding:7px 0;position:relative}nav [aria-current]:after{content:"";background:var(--blue);position:absolute;bottom:0;left:0;right:0;height:2px}
+.tools{margin-left:25px;gap:10px;border-left:1px solid var(--rule);padding-left:18px}.tools>*{display:grid;place-items:center;height:32px;width:32px}
+.tools svg,.links svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.intro{display:grid;grid-template-columns:56% 44%;align-items:center;padding:37px 0 36px}
+canvas{width:100%;height:216px}h1,h2,h3,p{margin:0}h1{font:normal 52px/1.25 Georgia,serif;letter-spacing:-2px}
+.by{gap:18px;flex-wrap:wrap}.by b{font-size:20px;font-weight:500;color:var(--muted);letter-spacing:2px}
+p{color:var(--muted)}.intro p{margin:13px 0 18px;max-width:475px;line-height:1.95}.links{gap:6px 18px;flex-wrap:wrap;color:var(--blue);font-size:14px}.links a{display:inline-flex;align-items:center;gap:7px}.links a:hover,.line a:hover{text-decoration:underline}
+.line{border-bottom:1px solid var(--ink);padding-bottom:12px;gap:8px}.line a{font-size:14px;color:var(--blue)}
+h2{font-size:21px;font-weight:650}small,.num{font:12px/1.5 ui-monospace,monospace;letter-spacing:.08em;color:var(--blue)}h2 small{margin-left:14px;color:var(--muted)}
+.pick{display:grid;grid-template-columns:134px 1fr 20px;gap:26px;padding:21px 0;align-items:center;border-bottom:1px solid var(--rule)}
+.pick svg{width:100%;height:auto;display:block}.pick h3{font-size:19px;line-height:1.48;margin:3px 0 5px;font-weight:640}.pick p{font-size:14px}
+.pick small{display:block;letter-spacing:.04em}.arrow{color:var(--muted);font-weight:400}.pick:hover .arrow,.entry:hover .arrow{color:var(--blue);transform:translateX(3px)}
+.more{margin-top:45px}.entry{display:grid;grid-template-columns:36px 180px 1fr 18px;gap:14px;align-items:center;padding:15px 0;border-bottom:1px solid var(--rule);font-size:15px}.entry span{color:var(--muted)}.entry:hover span{color:inherit}.entry strong{font-weight:600}
+.lead{padding:45px 0 26px}.lead h1{font-size:38px;letter-spacing:-1px;font-weight:500}.lead p{margin-top:12px;max-width:720px}.lead small{display:block;margin-bottom:10px}
+.groups{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;margin-top:18px;color:var(--blue)}
+.group{font-size:18px;padding:20px 0 9px;border-bottom:1px solid var(--ink);scroll-margin-top:10px}
+.topic{display:grid;grid-template-columns:44px 1fr auto;align-items:center;gap:20px;padding:23px 0;border-top:1px solid var(--rule)}.topic svg{width:38px;stroke:var(--blue);stroke-width:1.4;fill:none}.topic h3{font-size:18px}.topic p{font-size:14px}
+.bio{max-width:670px;margin:0 auto;padding:60px 0}.bio p{margin:20px 0;line-height:2}.bio h1{font-size:36px}
+footer{margin:55px 0 25px;border-top:1px solid var(--rule);padding-top:20px;font-size:13px;color:var(--muted)}
+input{width:100%;padding:14px 16px;border:1px solid var(--rule);border-radius:8px;background:var(--soft);margin-bottom:12px}#count{font-size:14px;margin:8px 0 14px}
+[hidden]{display:none!important}main{min-height:64vh}
+@media(max-width:800px){.intro{grid-template-columns:60% 40%}.by{gap:10px}h1{font-size:39px}.intro p{font-size:15px}.pick{grid-template-columns:112px 1fr 16px;gap:16px}nav{gap:18px}.entry{grid-template-columns:32px 145px 1fr 16px}}
+@media(max-width:650px){body{width:90%}header{height:64px}.brand span{display:none}.brand svg{width:29px}.tools{gap:0;padding:0;margin-left:8px;border:none}nav{gap:clamp(10px,4vw,22px);font-size:14px}.intro{display:block;padding:32px 0 36px}canvas{display:none}h1{font-size:38px}.by b{font-size:16px}.intro p{margin:10px 0 12px}h2 small{display:none}.pick{grid-template-columns:1fr 80px;gap:10px;padding:18px 0}.pick div{grid-column:1;grid-row:1}.pick svg{grid-column:2;grid-row:1}.pick .arrow{display:none}.pick h3{font-size:17px}.pick p{font-size:13px}.entry{grid-template-columns:27px 1fr 18px;gap:3px 7px}.entry span{grid-column:2;grid-row:2;font-size:14px}.entry .arrow{grid-column:3;grid-row:1}.topic{grid-template-columns:32px 1fr auto;gap:10px}.topic svg{width:29px}.lead h1,.bio h1{font-size:29px}.lead{padding-top:30px}.groups{gap:14px}footer{font-size:12px}}
+@media(max-width:360px){.pick{grid-template-columns:1fr}.pick svg{display:none}nav{gap:9px}}
+
+nav a{white-space:nowrap}.research-link{display:inline-flex;align-items:center;gap:5px;color:var(--sea)}.research-link svg{width:15px;height:15px}.research-lead small,.topic.research-topic svg,.topic.research-topic small,.paper small{color:var(--sea);stroke:currentColor}.research-lead small,.paper small,.topic.research-topic small{stroke:none}.paper{display:grid;grid-template-columns:42px 1fr 20px;gap:16px;align-items:center;border-top:1px solid var(--rule);padding:26px 0}.paper>small{align-self:start;font:italic 24px Georgia}.paper h2{font-size:21px;line-height:1.5;margin:5px 0}.paper p{font-size:15px;color:var(--muted);max-width:43em;margin:0}.paper:hover h2{color:var(--blue)}.series-link{display:inline-block;margin-top:14px;font-size:14px;color:var(--sea)}
+@media(max-width:750px){.brand span{display:none}nav{gap:14px}}
+@media(max-width:540px){header{height:auto;flex-wrap:wrap;padding-top:9px}.brand span{display:inline;font-size:18px}nav{order:3;width:100%;margin:4px 0 0;justify-content:space-between;gap:0;font-size:clamp(12px,3.6vw,15px)}nav a{padding:10px 0}.research-link{gap:2px}.research-link svg{width:13px}.paper{grid-template-columns:25px 1fr 12px;gap:8px;padding:18px 0}.paper>small{font-size:18px}.paper h2{font-size:18px}.paper p{font-size:14px}}
+
+.book{border-top:1px solid var(--rule);scroll-margin-top:14px}.book summary{list-style:none;display:grid;grid-template-columns:48px minmax(0,1fr) auto 20px;align-items:center;gap:18px;padding:24px 0;cursor:pointer}.book summary::-webkit-details-marker{display:none}.book .vol{font:italic 30px Georgia;color:var(--blue)}.book-info strong{display:block;font-size:21px}.book-info span{display:block;color:var(--muted);font-size:14px;margin-top:4px}.access{display:flex;align-items:center;gap:5px;color:var(--sea);font-size:14px}.access svg{width:15px;height:15px}.fold:after{content:'+';font:22px system-ui;color:var(--muted)}.book[open] .fold:after{content:'−'}.book summary:hover strong{color:var(--blue)}.book[open]{padding-bottom:22px}.book .groups{margin:0 0 10px}.book .paid-entry{border-bottom:0;border-top:1px solid var(--rule)}.book:last-of-type{border-bottom:1px solid var(--rule)}#results .paid-entry small{color:var(--sea)}
+@media(max-width:650px){.book summary{grid-template-columns:28px 1fr 18px;gap:6px 10px;padding:18px 0}.book .vol{font-size:22px;align-self:start}.book-info strong{font-size:18px}.access{grid-column:2;font-size:13px}.fold{grid-column:3;grid-row:1;align-self:start}.book .entry{grid-template-columns:30px minmax(0,1fr) 16px}.book .entry span{overflow-wrap:anywhere}}
+.bio .contact{border-top:1px solid var(--rule);margin-top:32px;padding-top:20px;display:flex;flex-wrap:wrap;gap:6px 26px}.contact h2{width:100%;font-size:18px}.contact a{color:var(--blue);padding:6px 0}.contact a:hover{text-decoration:underline}
+</style><style>
+main article{max-width:680px;margin:0 auto;padding:38px 0 54px;font:17px/1.95 system-ui,"PingFang SC","Microsoft YaHei",sans-serif;overflow-wrap:anywhere}
+article h1{font-size:clamp(26px,5vw,44px);font-weight:650;letter-spacing:-.025em;line-height:1.3;margin:18px 0 8px}
+article .deck{font-size:18px;color:var(--muted);margin:0 0 24px}
+article h2{font:650 clamp(21px,3vw,26px)/1.48 system-ui;margin:2em 0 .7em;text-wrap:balance}
+article h2 small{color:var(--sea);font:bold 15px Georgia;margin-right:12px}
+article p{margin:1em 0}article a{color:var(--blue);text-decoration:underline;text-underline-offset:4px}article b{color:var(--sea)}
+article .eyebrow,article figcaption,article .note{color:var(--muted);font-size:14px;line-height:1.8}
+article figure{margin:26px 0;padding:22px;border:1px solid var(--rule);border-radius:12px}
+article figcaption{margin-top:18px;border-top:1px solid var(--rule);padding-top:12px}
+article .choices{display:flex;gap:8px;margin:12px 0 18px;flex-wrap:wrap}
+article .choices button{cursor:pointer;font:inherit;font-size:15px;min-height:44px;padding:6px 14px;border-radius:8px;color:var(--ink);border:1px solid var(--rule);background:var(--bg)}
+article .choices button[aria-pressed=true]{background:var(--blue);color:var(--bg);border-color:var(--blue)}
+article .row{display:grid;grid-template-columns:auto 1fr 40px;gap:12px;align-items:center;font-size:15px;margin:12px 0}
+.row span{background:var(--soft);border-radius:3px;overflow:hidden}.row i{display:block;background:var(--sea);height:13px}.row output{text-align:right;font-variant-numeric:tabular-nums}
+article aside{margin:24px 0;padding:14px 18px;background:var(--soft);border-left:3px solid var(--blue)}
+article table{border-collapse:collapse;width:100%;font-size:15px;line-height:1.55;font-variant-numeric:tabular-nums}article th,article td{padding:10px 4px;text-align:right;border-bottom:1px solid var(--rule)}article th:first-child,article td:first-child{text-align:left}
+article tr.pick{background:var(--soft);font-weight:650}
+article .end{margin-top:32px;padding-top:20px;border-top:1px solid var(--rule)}
+@media(max-width:540px){main article{padding-top:22px;font-size:16px}article figure{padding:14px}article .deck{font-size:16px}article table{font-size:14px}article .choices button{padding:5px 9px}article .row{gap:8px;font-size:14px}}
+</style></head><body id="top">
+<header><a class="brand" href="/" aria-label="吴明月首页"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.45"><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(0 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(20 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(40 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(60 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(80 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(100 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(120 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(140 20 20)"/><ellipse cx="20" cy="20" rx="18" ry="7" transform="rotate(160 20 20)"/></svg><span>Research Notes</span></a>
+<nav aria-label="主导航"><a href="/">首页</a><a href="/series/">系列</a><a aria-current="page" href="/topics/">研究专栏</a><a class="research-link" href="/research/"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/></svg>深度研究</a><a href="/about/">关于</a></nav>
+<div class="tools"><a href="/search/" aria-label="搜索文章" title="搜索文章 (/)"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="M15 15l6 6"/></svg></a><button id="theme" aria-label="切换深浅色"></button></div></header>
+<main>
+<article>
+<div class="eyebrow"><a href="/topics/representation/">表示学习</a>　/　专栏导读　·　吴明月　·　2026.12.13</div>
+<h1>什么是好的特征表示？</h1>
+<p class="deck">从人工特征到大模型，如何选择结构和维度</p>
+<p>给视频搜索引擎一段“小林在跑步”的录像。它找到了两个结果，一段是小林在游泳，另一段是小周在跑步。哪段应该排第一？</p>
+<p>剪人物传记时，我要找小林。给跑步动作做分析时，我更想看小周。搜索框里少了一个条件，<strong>我希望哪些差异可以忽略？</strong></p>
+<figure id="demo">
+<strong>查询 A　小林跑步</strong>
+<div class="choices" role="group" aria-label="切换检索任务"><button type="button" aria-pressed="true" id="person">找同一个人</button><button type="button" aria-pressed="false" id="action">找同一动作</button></div>
+<div class="row">B　小林游泳<span><i id="barB" style="width:80%"></i></span><output id="valB">0.8</output></div>
+<div class="row">C　小周跑步<span><i id="barC" style="width:20%"></i></span><output id="valC">0.2</output></div>
+<div id="why" aria-live="polite">B 排第一。人物相同得 0.8 分，动作相同得 0.2 分。</div>
+<figcaption>图 1　手算示例。每段视频只记录人物和动作，匹配就加上对应权重。切换任务会对调权重，视频表示始终不变。</figcaption>
+</figure>
+<p>这给了我们一个便宜的诊断办法。检索出错时，先检查模型保留了什么，再检查排序用到了什么。如果两种信息都在，换一个评分规则可能就够了。如果编码时已经删掉人物身份，怎么调权重也认不回小林。</p>
+<h2><small>01</small>信息还在，为什么用不起来？</h2>
+<p>把原始视频记作 X，编码后的表示记作 Z。一个任务要从 Z 中读出答案。评价 Z 时，我会先问两个问题。</p>
+<p><b>保留得够不够？</b>如果给定 Z 后，再看 X 也不改变目标答案的条件分布，就称 Z 对这个任务是充分的。写成公式是 P(Y | X) = P(Y | Z)，这里 Z 由 X 确定。实际测试很难证明充分性，却容易找到反例。</p>
+<p>例如，杯子在连续三帧里的横坐标是 [1, 2, 3]。把视频倒放，坐标变成 [3, 2, 1]。如果表示只存平均位置，两段视频都是 2。任何只拿到这个数的解码器，都无法分辨这两段视频的运动方向。</p>
+<p><b>读出来有多难？</b>假设现在保留首尾坐标，做一次减法就能得到净位移。但如果想判断“杯子有没有离开过起点”，首尾就不够了。[1, 1, 1] 和 [1, 2, 1] 的净位移都是零。换成“离起点最远有多远”这个特征，只用一个数和一次阈值判断就能分开。</p>
+<aside>做表示评测时，我会专门收集<strong>答案不同、表示却相同</strong>的样本对。找到一对，就知道这个表示在哪个任务上丢了信息。</aside>
+<h2><small>02</small>从人工特征到大模型，标准怎么变了？</h2>
+<p><b>传统机器学习关心怎样把已知任务做简单。</b>判断跑步方向，可以先追踪人体中心，再算水平位移。在固定机位、没有折返的条件下，一个带符号的数就能回答问题。机位也在移动时，工程师还得补偿镜头运动。</p>
+<p><b>深度学习把特征设计的一部分交给训练。</b>用动作标签训练视频网络，模型可以自己组合局部姿态和时间变化。也可能学到“看见泳池就猜游泳”。保持动作不变，把同一个人放进陌生背景，才有机会发现这条捷径。<a href="https://arxiv.org/abs/1206.5538">Bengio 等人的综述</a>讨论了表示如何暴露或隐藏这些变化因素。</p>
+<p><b>自监督学习把复用能力放到前面。</b>预训练时还不知道下游要找人还是找动作。若把正放与倒放强制映射到相同表示，动作类别可能保住了，方向却丢了。<a href="https://arxiv.org/abs/2005.10243">对比学习中的视图选择</a>因此也是对未来任务的假设。</p>
+<p><b>大模型还要根据上下文切换任务。</b>把相同材料交给模型，分别要求“按人物归档”和“按动作归档”。再换掉人名、打乱顺序，检查它能否遵循新规则。<a href="https://arxiv.org/abs/2005.14165">GPT-3 的少样本研究</a>展示了语言模型如何从上下文示例适应任务。这里的视频归档是一个类比测试，测到的是整个系统的行为，不能单凭答对就断言某一层表示更好。</p>
+<p>这些方法今天仍会同时出现在一个系统里。变化最大的是验收范围，从一个确定的任务，扩展到一组任务，再扩展到训练时还没写下来的任务。</p>
+<h2><small>03</small>先选数据结构，再选向量长度</h2>
+<p>如果要做视频检索，我会先试一个全局向量。如果要定位松手的那一帧，我会保留时间顺序。如果要让机器人抓杯子，我还需要知道杯把和夹爪的相对位置。</p>
+<p>三种设计都可以只存 4,096 个数。区别在于下一步计算能直接访问什么。</p>
+<figure>
+<table aria-label="相同元素数的三种表示"><thead><tr><th>组织方式</th><th>位置数</th><th>每位置维度</th></tr></thead><tbody>
+<tr><td>整段摘要</td><td>1</td><td>4,096</td></tr>
+<tr><td>按时间分段</td><td>16</td><td>256</td></tr>
+<tr><td>8 × 8 空间网格</td><td>64</td><td>64</td></tr></tbody></table>
+<figcaption>表 1　假设每个位置都关联到对应的时间段或图像区域。把一个向量直接改形状，不会自动产生时间或空间关系。元素总数相同，后续计算量也可能不同。</figcaption>
+</figure>
+<p>这里有两种不同的稳定性要求。拍摄对象向右移动，人物身份应保持不变，定位框却应跟着向右移动。前者叫<strong>不变性</strong>，后者叫<strong>等变性</strong>。把这两条分别写成测试，比要求所有特征“越稳定越好”更有用。</p>
+<h2><small>04</small>128 维还是 4,096 维？</h2>
+<p>先避开一个陷阱。假设二维表示的第一维是方差很大的背景亮度，第二维只有 −0.001 和 +0.001 两个值，恰好对应向左和向右。按方差从大到小只留第一维，可能保住了几乎全部方差，却把方向完全删掉了。这里假设亮度与方向独立，两种方向等概率出现。</p>
+<p>因此，维度选择要回到目标任务。假设有一亿条视频，每条存一个 FP16 向量。上线前约定，与 4,096 维基线相比，人物和动作检索的 Recall@10 都最多下降 0.5 个百分点。每条查询只有一个标注正例，进入前十就算命中。</p>
+<figure>
+<strong>最低哪一档能同时过线？</strong>
+<table aria-label="不同向量维度的模拟检索命中率及存储成本"><thead><tr><th>维度</th><th>找人</th><th>找动作</th><th>存储</th></tr></thead><tbody>
+<tr><td>128</td><td>92.0%</td><td>82.0%</td><td>25.6 GB</td></tr>
+<tr><td>512</td><td>94.1%</td><td>87.2%</td><td>102.4 GB</td></tr>
+<tr class="pick"><td>1,024</td><td>94.3%</td><td>89.0%</td><td>204.8 GB</td></tr>
+<tr><td>4,096</td><td>94.5%</td><td>89.4%</td><td>819.2 GB</td></tr></tbody></table>
+<figcaption>表 2　命中率为模拟数据。存储按一亿条 × 维度 × 2 字节计算，1 GB 为十亿字节，不含索引和元数据。</figcaption>
+</figure>
+<p>只看找人，512 维就够。加上动作检索，512 维会损失 2.2 个百分点。<strong>按表中的点估计，1,024 维是候选中最小的合格档</strong>，比基线节省 75% 的向量存储。这个答案来自两项任务共用一个索引的要求。</p>
+<p>真做实验时，我会固定查询集、候选库和打分方式，先用精确检索排除近似索引误差。普通向量不要默认截前几维。可以在训练集拟合降维投影，或使用专门训练多个前缀长度的 <a href="https://arxiv.org/abs/2205.13147">Matryoshka 表示</a>。两种方案分开报告。</p>
+<p>在验证集选好维度后，再用独立测试集复核。按原视频分组做配对重采样，检查每项性能损失的单侧置信上界。如果动作检索的上界仍高于 0.5 个百分点，表里的均值还不足以批准上线。</p>
+<h2><small>05</small>怎么验收一个新编码器？</h2>
+<p>我会给它三次机会，每次只改变一个条件。</p>
+<p><b>先换读出方式。</b>冻结编码器，分别用线性分类器和小型多层网络读出人物与动作。统一标注预算，在未见过的原视频上测试。若只有后者表现好，说明更复杂的读出方式有帮助。两者都差，也不足以证明信息不存在。</p>
+<p><b>再换组合。</b>训练时让小林跑步、小周游泳，另外加入其他人做两种运动的样本。测试时交换小林和小周的动作，另拍新背景。分别测换动作、换背景、两者都换，并保留原组合对照，才能判断模型依赖的是人、动作还是场景。</p>
+<p><b>最后换预算。</b>用真实索引在固定并发下重复测试，记录尾部延迟、存储和两项检索命中率。如果只省了向量空间，服务延迟却没变，就把收益如实记在存储账上。</p>
+<p>回到开头。剪人物传记和做动作分析，可以共用一套视频表示，前提是两种信息都保留了，而且各自能用得起。<strong>挑表示之前，先写下两组例子：哪些变化不该改变答案，哪些变化必须改变答案。</strong>这两组例子，就是第一版评测集。</p>
+<div class="end note">继续阅读　<a href="/posts/manifold/">流形学习</a>　·　<a href="/posts/contrast/">对比学习</a>　·　<a href="/posts/data-value/">数据质量与收益</a><br><a href="/series/#part1">返回系列目录</a>　·　<a href="/">博客首页</a></div>
+</article>
+<script>
+function rankVideo(byPerson){
+ const weight=byPerson?8:2;
+ for(const [key,n] of [['B',weight],['C',10-weight]]){
+ document.getElementById('bar'+key).style.width=n*10+'%';
+ document.getElementById('val'+key).textContent=(n/10).toFixed(1)
+ }
+ document.getElementById('why').textContent=byPerson?'B 排第一。人物相同得 0.8 分，动作相同得 0.2 分。':'C 排第一。人物相同得 0.2 分，动作相同得 0.8 分。';
+ document.getElementById('person').setAttribute('aria-pressed',String(byPerson));
+ document.getElementById('action').setAttribute('aria-pressed',String(!byPerson))
+}
+document.getElementById('person').onclick=()=>rankVideo(true)
+document.getElementById('action').onclick=()=>rankVideo(false)
+</script></main><footer><a href="/">© 2026 Mingyue Wu</a><a href="https://github.com/wumykj-lab">GitHub ↗</a><button id="up">回到顶部 ↑</button></footer>
+<script>
+const $=s=>document.querySelector(s),c=$('canvas'),root=document.documentElement
+function draw(){if(!c||!c.clientWidth)return;c.width=1100;c.height=680;let g=c.getContext('2d');g.strokeStyle=getComputedStyle(root).getPropertyValue('--blue');g.lineWidth=1.55
+for(let j=0;j<2;j++)for(let k=0;k<=46;k++){g.beginPath();for(let n=0;n<=120;n++){let u=(j?k/46:n/120)*2-1,v=(j?n/120:k/46)*2-1,x=550+345*u+180*v,y=356+117*v-57*u-170*Math.sin(3.7*u+1.6*v)*Math.cos(1.6*v-.35)+48*Math.sin(4*v);g.lineTo(x,y)}g.globalAlpha=.42+.48*Math.sin(k/46*Math.PI);g.stroke()}}
+function mode(){
+ let dark=root.classList.contains('night')
+ $('#theme').title=dark?'切换浅色':'切换深色'
+ $('#theme').innerHTML='<svg viewBox="0 0 24 24">'+(dark?'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1 1m12 12 1 1M5 19l1-1M18 6l1-1"/>':'<path d="M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"/>')+'</svg>'
+}
+
+$('#up').onclick=()=>scrollTo(0,0)
+$('#theme').onclick=()=>{root.classList.toggle('night');try{localStorage.setItem('mw-mode',root.classList.contains('night')?'night':'day')}catch{}mode();draw()}
+
+onkeydown=e=>{if(e.key==='/'&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&e.target!==$('#query')){e.preventDefault();location.href='/search/'}if(e.key==='Escape'&&location.pathname==='/search/')location.href='/'}
+onresize=draw;mode();draw()
+</script></body></html>
